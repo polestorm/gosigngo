@@ -1,8 +1,9 @@
 # Wymagania: powtarzalność i wydajność
 
-Status: szkic
+Status: przyjęte
 
-DET-001 i DET-002 do przyjęcia w etapach 1–2, DET-003 w etapie 6.
+Przyjęte 2026-11-30: DET-001 i DET-002 po etapach 1–5 (wzorce bajtów wszystkich formatów, testy powtarzalności),
+DET-003 z narzędziem `tools/bench`.
 
 | Id | Wymaganie |
 |---|---|

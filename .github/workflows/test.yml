@@ -41,9 +41,9 @@ jobs:
       - name: tools
         shell: bash
         run: |
-          for tool in fetch fuzz compare; do
+          for tool in fetch fuzz compare bench; do
             go -C tools/$tool vet ./...
-            go -C tools/$tool test ./...
+            go -C tools/$tool test -short ./...
           done
       - name: number serialization against Node.js (short run; the published run is in docs/results)
         if: matrix.os == 'ubuntu-latest'

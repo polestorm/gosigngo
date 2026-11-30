@@ -14,7 +14,7 @@ Każde wymaganie ma identyfikator `PREFIKS-nnn`. Testy odwołują się do nich p
 | `VER` | `verify.md` | weryfikacja, raport, polecenie | 4 | przyjęte |
 | `MAN` | `manifest.md` | manifestacja §11.50 | 5 | przyjęte |
 | `SAFE` | `safety.md` | sekrety, czas stały, brak wejścia-wyjścia, dane prywatne | 0–4 | przyjęte |
-| `DET` | `determinism.md` | powtarzalność, wzorce bajtów, wydajność | 1–6 | szkic |
+| `DET` | `determinism.md` | powtarzalność, wzorce bajtów, wydajność | 1–6 | przyjęte |
 
 ## Szkic a wymaganie przyjęte
 

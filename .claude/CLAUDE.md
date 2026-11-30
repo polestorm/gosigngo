@@ -58,7 +58,7 @@ i eksportu, ceremonia, werdykty) są przyjęte roboczo i czekają na potwierdzen
   zamienia je na dosłowne znaki, zanim trafią do pliku (zdarzyło się w etapie 1, testy przestały sprawdzać ucieczki).
   Buduj je w skrypcie (`chr(92) + 'u'`) albo pisz plik narzędziem do edycji i sprawdź wynik `grep`-em;
 - przed commitem: `gofmt -l .`, `go vet ./...`, `go test ./...` oraz to samo w każdym module `tools/*`
-  (`go -C tools/<narzędzie> vet ./... && go -C tools/<narzędzie> test ./...`); dane testowe pobiera
+  (`go -C tools/<narzędzie> vet ./... && go -C tools/<narzędzie> test ./...`; narzędzia: `fetch`, `fuzz`, `compare`, `bench`); dane testowe pobiera
   `go -C tools/fetch run . -root ../..`;
 - repozytorium `github.com/polestorm/gosigngo` do założenia na prośbę właściciela; commit i push tylko na prośbę.
 
