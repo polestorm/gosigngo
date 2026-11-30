@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"reflect"
 	"testing"
+
+	"github.com/polestorm/gosigngo/jcs"
 )
 
 // toAny zamienia drzewo na wartości encoding/json, żeby porównać odczyt z wyrocznią.
@@ -54,6 +56,17 @@ func TestParseMatchesEncodingJSON(t *testing.T) {
 		if got := toAny(v); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: got %#v, want %#v", in, got, want)
 		}
+	}
+	v, canonical, _ := Parse([]byte(` { "b" : [ 1 , { "z" : "x" , "a" : null } ] , "a" : 1.50 } `))
+	b, _ := v.Get("b")
+	if string(v.Raw) != string(canonical) || string(b.Raw) != `[1,{"a":null,"z":"x"}]` || string(b.Items[1].Raw) != `{"a":null,"z":"x"}` || string(b.Items[0].Raw) != "1" {
+		t.Errorf("Raw: %s / %s", v.Raw, b.Raw)
+	}
+	if a, _ := v.Get("a"); string(a.Raw) != "1.5" {
+		t.Errorf("Raw of a number: %s", a.Raw)
+	}
+	if _, _, err := ParseOptions([]byte(`[1]`), jcs.Options{MaxSize: 2}); err == nil {
+		t.Error("ParseOptions ignores the size limit")
 	}
 	if _, _, err := Parse([]byte(`{"a":1,"a":2}`)); err == nil {
 		t.Error("duplicate names accepted")

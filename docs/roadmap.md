@@ -8,7 +8,7 @@ Szacunki z 2026-11-30, w godzinach pracy z asystentem; przyjęte razem z ADR 000
 | 1 | `jcs`: parser I-JSON z limitami, sortowanie po UTF-16, zapis liczb według ECMA-262, skrót | 6–10 h | zrobiony 2026-11-30 (commit `a066241`, pomiar K2 w `docs/results/`) |
 | 2 | `seal` i `signature`: format, pieczęć, rejestr kluczy, obrót i wycofanie, łańcuch podpisów wersji, wzorce bajtów | 6–9 h | zrobiony 2026-11-30; format (ADR 0004, 0005) czeka na potwierdzenie właściciela |
 | 3 | `ceremony`: interfejsy `Reauthenticator` i polityki, sesja, zdarzenia, tryby §11.200 | 4–6 h | zrobiony 2026-11-30; ADR 0006 czeka na potwierdzenie właściciela |
-| 4 | `verify`, raport, `cmd/gosign-verify`, katalog ingerencji (K3) | 5–8 h | — |
+| 4 | `verify`, raport, `cmd/gosign-verify`, katalog ingerencji (K3) | 5–8 h | zrobiony 2026-11-30; ADR 0007 czeka na potwierdzenie właściciela |
 | 5 | `manifest`: dane i HTML do wydruku | 2–3 h | — |
 | 6 | utwardzanie i odbiór: fuzzing, wydajność, pakiet dowodów, próba u odbiorcy | 4–6 h | — |
 | | **razem** | **30–47 h** | |
@@ -73,8 +73,21 @@ podpisu; czas pieczęci pochodzi z opieczętowanej treści.
   je do swojego błędu);
 - ADR 0006 (przyjęty roboczo); przyjęte wymagania CER-001–010 i SAFE-002–005; 9 nowych kodów błędów.
 
-## Następny krok: etap 4 (`verify`, `cmd/gosign-verify`, katalog ingerencji)
+## Etap 4: co powstało (2026-11-30)
 
-Przegląd szkiców `requirements/verify.md`, format eksportu (podpisy, treści, rejestr kluczy) w ADR, katalog
-ingerencji `TestTamperCatalog` jako dane testu z opisem każdego scenariusza (K3), `FuzzVerify`, potem kod.
-Przed etapem 4 właściciel potwierdza ADR 0004, 0005 i 0006.
+- pakiet `verify`: `Record` (werdykt każdego podpisu i łańcucha), `Export` z `MarshalExport` i ścisłym
+  `ParseExport`, `VerifyExport` (także łańcuch kluczy od korzenia), `Report.JSON` (kanoniczny, powtarzalny);
+- polecenie `cmd/gosign-verify`: sprawdza eksport bez aplikacji i bez sieci, kody wyjścia 0, 1, 2;
+- K3: `TestTamperCatalog` (31 scenariuszy z opisem i oczekiwanym werdyktem, na strukturach i po przejściu przez
+  zapisany eksport: wszystkie wykryte) oraz `TestEveryByteOfTheExport` (12 315 zmian pojedynczego bitu w eksporcie
+  wzorcowym: wszystkie wykryte poza datami ważności wpisu klucza korzenia, które nie są objęte żadną pieczęcią);
+- `TestKnownLimits`: dwa ograniczenia zapisane testem (koniec łańcucha bez `head`, rejestr bez klucza korzenia);
+- `FuzzVerify`; wzorce `testdata/golden/export-v1.json`, `report-valid-v1.json`, `report-invalid-v1.json`;
+- ADR 0007 (przyjęty roboczo); przyjęte wymagania VER-001–007 i SAFE-006.
+
+## Następny krok: etap 5 (`manifest`) i etap 6 (odbiór)
+
+Etap 5: `manifest` (dane i HTML do wyświetlenia i wydruku, §11.50), wymagania MAN-001–005. Etap 6: `tools/bench`
+(K7), `tools/evidence` (K9), kampania fuzzingu 24 h na Synology na kandydacie do wydania (K5), przyjęcie pliku
+przepisów (K1), próba u odbiorcy (K8). Przed etapem 6 właściciel potwierdza ADR 0004–0007: po pierwszym tagu
+formaty są zamrożone.

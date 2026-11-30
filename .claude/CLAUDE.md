@@ -8,9 +8,10 @@ zmiana w bazie jest wykrywalna, i daje się sprawdzić bez aplikacji, po latach.
 Reguły wspólne rodziny go*go są w `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go” i następne) i nie są tu
 powtarzane. Ten plik podaje to, co własne dla projektu.
 
-**Stan 2026-11-30: etapy 0–3 zrobione (infrastruktura, `jcs`, `seal`, `signature`, `ceremony`).** ADR 0001 jest przyjęty
-(2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. **ADR 0004, 0005 i 0006 (formaty pieczęci, rejestru kluczy
-i podpisu, ceremonia) są przyjęte roboczo i czekają na potwierdzenie właściciela.** Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
+**Stan 2026-11-30: etapy 0–4 zrobione (infrastruktura, `jcs`, `seal`, `signature`, `ceremony`, `verify`,
+`cmd/gosign-verify`).** ADR 0001 jest przyjęty
+(2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. **ADR 0004–0007 (formaty pieczęci, rejestru kluczy, podpisu
+i eksportu, ceremonia, werdykty) są przyjęte roboczo i czekają na potwierdzenie właściciela.** Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
 `README.md`, potem `docs/adr/0001-scope-and-acceptance.md`, `docs/design.md`, `docs/roadmap.md`,
 `docs/provenance.md` i `docs/adr/open-questions.md`.
 
@@ -49,7 +50,7 @@ i podpisu, ceremonia) są przyjęte roboczo i czekają na potwierdzenie właści
 
 ## Jak pracujemy
 
-- etapy z `docs/roadmap.md`; **następny krok: etap 4 (`verify`, `cmd/gosign-verify`)**, po potwierdzeniu ADR 0004–0006; pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
+- etapy z `docs/roadmap.md`; **następny krok: etap 5 (`manifest`), potem etap 6 (odbiór)**; ADR 0004–0007 do potwierdzenia przed pierwszym tagiem; pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
 - teksty przepisów (21 CFR Part 11, Aneks 11, wytyczne FDA i PIC/S) są publiczne i wolno je czytać; **norm płatnych
   (ISO 13485, GAMP 5) nie wczytujemy do kontekstu ani do repozytorium** — punkty norm podajemy tylko numerem;
 - najpierw test (wektor RFC, scenariusz ingerencji, punkt przepisu), potem kod;

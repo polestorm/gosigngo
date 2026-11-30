@@ -2,7 +2,7 @@
 
 Kryterium K5 (ADR 0001): fuzzery bez paniki i bez naruszenia niezmienników przez co najmniej 24 h łącznie na
 kandydacie do wydania. Kampanię prowadzi `tools/fuzz` (przeniesione z `gozipgo` w etapie 0); każdy przebieg dopisuje
-tu jeden wiersz. Stan z 2026-11-30: jeden fuzzer (`FuzzCanonicalize`), kampanii na serwerze jeszcze nie było.
+tu jeden wiersz. Stan z 2026-11-30: dwa fuzzery (`FuzzCanonicalize`, `FuzzVerify`), kampanii na serwerze jeszcze nie było; przebiegi lokalne z 2026-11-30 za zgodą właściciela.
 
 ## Gdzie wolno uruchamiać
 
@@ -35,7 +35,7 @@ commicie o tym samym kodzie biblioteki; wiersz z awarią na kodzie kandydata zer
 | Fuzzer | Pakiet | Niezmiennik | Od etapu |
 |---|---|---|---|
 | `FuzzCanonicalize` | `jcs` | bez paniki; błąd ma znany kod i pozycję w wejściu; wejście przyjęte daje wynik, który jest poprawnym JSON (czyta go `encoding/json`), ma te same wartości co wejście i jest punktem stałym kanonikalizacji; tryb ścisły przyjmuje podzbiór wejść z tym samym wynikiem, a odrzuca wyłącznie kodem `number-inexact`; wejście, które odrzuca `encoding/json`, odrzucamy i my | 1 (jest) |
-| `FuzzVerify` (plan) | `verify` | bez paniki dla dowolnych bajtów podpisu, treści i rejestru kluczy; werdykt ma znany kod; podpis poprawny po zmianie dowolnego bajtu przestaje być werdyktem „ważny” | 4 |
+| `FuzzVerify` | `verify` | bez paniki dla dowolnych bajtów eksportu (podpisy, treści, rejestr kluczy); błąd odczytu ma kod `invalid-export`; każdy werdykt jest znanym kodem; raport jest kanonicznym JSON i powtarza się bajt w bajt; raport „ważny” tylko wtedy, gdy wszystkie werdykty są „valid”. Zmianę każdego bajtu eksportu sprawdza wyczerpująco `TestEveryByteOfTheExport` | 4 (jest) |
 
 Wejścia startowe: przykłady z RFC 8785 (`testdata/fetched/rfc`), wzorce bajtów (`testdata/golden`) i wejścia regresji
 (`<pakiet>/testdata/fuzz`).

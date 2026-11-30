@@ -29,6 +29,7 @@ type Value struct {
 	Text    string // treść napisu (rozwinięta) albo literał liczby w zapisie kanonicznym
 	Items   []Value
 	Members []Member // w kolejności kanonicznej
+	Raw     []byte   // postać kanoniczna tej wartości (wycinek postaci kanonicznej całości)
 }
 
 // Member to składowa obiektu.
@@ -50,7 +51,12 @@ func (v Value) Get(name string) (Value, bool) {
 // Parse kanonikalizuje tekst JSON (tryb ścisły, limity domyślne) i zwraca drzewo wartości oraz postać kanoniczną.
 // Błąd pochodzi z pakietu jcs.
 func Parse(src []byte) (Value, []byte, error) {
-	canonical, err := jcs.Canonicalize(src)
+	return ParseOptions(src, jcs.Options{})
+}
+
+// ParseOptions działa jak Parse z podanymi opcjami kanonikalizacji (np. innym limitem rozmiaru).
+func ParseOptions(src []byte, options jcs.Options) (Value, []byte, error) {
+	canonical, err := options.Canonicalize(src)
 	if err != nil {
 		return Value{}, nil, err
 	}
@@ -65,6 +71,13 @@ type reader struct {
 }
 
 func (r *reader) value() Value {
+	start := r.pos
+	v := r.parse()
+	v.Raw = r.src[start:r.pos:r.pos]
+	return v
+}
+
+func (r *reader) parse() Value {
 	switch c := r.src[r.pos]; c {
 	case '{':
 		r.pos++

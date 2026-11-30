@@ -19,3 +19,6 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
   wymagania: SEAL-001–009, SIG-001–012. CR-017 rozszerzony o przechowywanie identyfikatora ostatniego podpisu.
 - 2026-11-30, zachowanie: etap 3, pakiet `ceremony` (ADR 0006, przyjęty roboczo). Nowe publiczne API:
   `api/ceremony.txt`. Przyjęte wymagania: CER-001–010, SAFE-002–005.
+- 2026-11-30, format danych: etap 4, pakiet `verify` i polecenie `cmd/gosign-verify`. Nowe formaty: eksport
+  `gosigngo-export/v1` i raport `gosigngo-report/v1` (ADR 0007, przyjęty roboczo). Nowe publiczne API:
+  `api/verify.txt`. Przyjęte wymagania: VER-001–007, SAFE-006.

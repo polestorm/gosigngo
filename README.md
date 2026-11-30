@@ -5,10 +5,11 @@ a meaning and the exact content of one version of a record, is sealed so that an
 be verified offline, years later, without the application. Written from 21 CFR Part 11, EU GMP Annex 11 and
 RFC 8785 (JSON canonicalization). No cgo, no dependencies outside the Go standard library.
 
-**Status (2026-11-30): four of six packages exist.** `jcs` (RFC 8785 canonical form and digest), `seal` (Ed25519
+**Status (2026-11-30): five of six packages exist.** `jcs` (RFC 8785 canonical form and digest), `seal` (Ed25519
 seals, key registry, key chain), `signature` (the sealed signature of a record version and the chain of
-signatures) and `ceremony` (re-authentication, policy, events, then the signature) are written and tested; the
-verification report with its command-line verifier and the printable manifestation are planned ([roadmap](docs/roadmap.md)). The data formats are not frozen until the
+signatures), `ceremony` (re-authentication, policy, events, then the signature) and `verify` (verdicts, export,
+report, the command `gosign-verify`) are written and tested; the printable manifestation, the benchmarks and the
+24-hour fuzzing campaign are still to come ([roadmap](docs/roadmap.md)). The data formats are not frozen until the
 first release. There is no release and no comparison with other libraries yet; no number about
 `gosigngo` appears in this file until a tool in this repository has produced it from public input.
 
@@ -35,6 +36,17 @@ s, _ = signature.Parse(stored)
 err = s.Verify(keyRegistry)              // any field changed after signing: seal-invalid
 err = s.CheckContent(record, content)    // record edited, or signature moved to another record or version
 ```
+
+Checking an export of records, signatures and keys without the application:
+
+```sh
+go run github.com/polestorm/gosigngo/cmd/gosign-verify -root <id of the first installation key> export.json
+```
+
+It gives every signature a verdict (`valid`, `content-changed`, `seal-invalid`, `key-revoked`, …), checks the chain
+of signatures of each record version and the chain of keys, and exits with 0 only when all of it is valid. What it
+cannot detect, and what the application must do about it, is stated in
+[ADR 0007](docs/adr/0007-export-and-report.md) and [caller-responsibilities](docs/caller-responsibilities.md).
 
 A signature can be checked without this library: remove `id` and `seal`, canonicalize the rest (RFC 8785), prefix it
 as [ADR 0004](docs/adr/0004-seal-format.md) says and verify the Ed25519 signature with the key from the registry.

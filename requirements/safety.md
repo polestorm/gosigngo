@@ -27,9 +27,9 @@ Przyjęte w etapie 3 (2026-11-30).
 | SAFE-004 | Klucz prywatny pieczęci jest dostępny tylko przez `crypto.Signer`; biblioteka nigdy nie widzi jego bajtów i nie ma funkcji, która je przyjmuje (poza testami). |
 | SAFE-005 | Każda próba podpisu, udana i nieudana, trafia do haka zdarzeń ze stałym kodem, zanim `Sign` zwróci wynik; błąd haka przy próbie udanej unieważnia podpis (nie ma podpisu bez zdarzenia). |
 
-Status: szkic
+Status: przyjęte
 
-Do przyjęcia w etapie 4 (fuzzer weryfikacji); w zakresie `jcs` wymaganie ma już fuzzer `FuzzCanonicalize`.
+Przyjęte w etapie 4 (2026-11-30): fuzzery `FuzzCanonicalize` i `FuzzVerify`.
 
 | Id | Wymaganie |
 |---|---|

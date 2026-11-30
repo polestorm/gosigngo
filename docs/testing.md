@@ -9,7 +9,7 @@
 | pieczęć i podpis | `seal/seal_test.go`, `signature/signature_test.go` | wektory RFC 8032, ingerencja w każde pole, przeniesienie podpisu, łańcuch kluczy i podpisów, odrzucanie zapisów spoza formatu (część K3; pełny katalog w etapie 4) |
 | tabele `jcs` | `jcs/jcs_test.go` | wejścia przyjęte z wynikiem, odrzucone z kodem i pozycją, kolejność UTF-16, niezmienniki przeciw `encoding/json` |
 | zapis liczb | `tools/compare` (Node.js, czarna skrzynka) | 10⁷ losowych `float64` z ustalonego ziarna + przypadki brzegowe (K2) |
-| ingerencje | `TestTamperCatalog` | K3 |
+| ingerencje | `TestTamperCatalog`, `TestEveryByteOfTheExport`, `TestKnownLimits` (`verify`) | K3: 31 scenariuszy z opisem i werdyktem; każdy bit eksportu wzorcowego; ograniczenia zapisane testem |
 | wymagania | `TestRequirementsCovered`, `TestAPISnapshot` | K4 |
 | odporność | `FuzzCanonicalize`, `FuzzVerify` | K5 (na Synology, według reguł rodziny) |
 | sekrety | `TestSecretsNeverLeak` (`ceremony`), `TestNoIOImports` | K6 |

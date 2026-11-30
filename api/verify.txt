@@ -1,0 +1,117 @@
+package github.com/polestorm/gosigngo/verify
+
+const (
+	ChainValid Verdict = "chain-valid"
+
+	ChainBroken Verdict = "chain-broken"
+
+	KeysValid Verdict = "keys-valid"
+
+	KeysBroken Verdict = "keys-broken"
+
+	KeysNotChecked Verdict = "keys-not-checked"
+)
+
+const (
+	CodeInvalidExport Code = "invalid-export"
+)
+
+const ExportFormat = "gosigngo-export/v1"
+
+const ReportFormat = "gosigngo-report/v1"
+
+const (
+	Valid Verdict = "valid"
+
+	ContentChanged Verdict = "content-changed"
+
+	ContentUnreadable Verdict = "content-unreadable"
+
+	WrongRecord Verdict = "wrong-record"
+
+	SealInvalid Verdict = "seal-invalid"
+
+	KeyUnknown Verdict = "key-unknown"
+
+	KeyReplaced Verdict = "key-replaced"
+
+	KeyNotValid Verdict = "key-not-valid"
+
+	KeyRevoked Verdict = "key-revoked"
+
+	Malformed Verdict = "malformed"
+)
+
+type Code string
+
+type Error struct {
+	Code Code
+
+	Message string
+
+	Err error
+}
+
+type Export struct {
+	Keys seal.Keys
+
+	Records []Input
+}
+
+type Input struct {
+	Record signature.Record
+
+	Content []byte
+
+	Signatures []signature.Signature
+
+	Head string
+}
+
+type Report struct {
+	Valid bool
+
+	Keys       Verdict
+	KeysDetail string
+
+	Records []Result
+}
+
+type Result struct {
+	Record signature.Record
+
+	Valid bool
+
+	Chain       Verdict
+	ChainDetail string
+
+	Signatures []SignatureResult
+}
+
+type SignatureResult struct {
+	ID string
+
+	Verdict Verdict
+
+	Detail string
+
+	Signer  signature.Signer
+	Meaning signature.Meaning
+	Time    string
+}
+
+type Verdict string
+
+func MarshalExport(e Export) ([]byte, error)
+
+func ParseExport(data []byte) (Export, error)
+
+func Record(registry seal.Registry, in Input) Result
+
+func VerifyExport(e Export, root seal.KeyID) Report
+
+func (e *Error) Error() string
+
+func (e *Error) Unwrap() error
+
+func (r Report) JSON() ([]byte, error)

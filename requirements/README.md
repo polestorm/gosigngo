@@ -11,9 +11,9 @@ Każde wymaganie ma identyfikator `PREFIKS-nnn`. Testy odwołują się do nich p
 | `SEAL` | `seal.md` | pieczęć, rejestr kluczy, obrót, wycofanie | 2 | przyjęte |
 | `SIG` | `signature.md` | struktura, łańcuch, format danych | 2 | przyjęte |
 | `CER` | `ceremony.md` | ponowne uwierzytelnienie, polityka, zdarzenia | 3 | przyjęte |
-| `VER` | `verify.md` | weryfikacja, raport, polecenie | 4 | szkic |
+| `VER` | `verify.md` | weryfikacja, raport, polecenie | 4 | przyjęte |
 | `MAN` | `manifest.md` | manifestacja §11.50 | 5 | szkic |
-| `SAFE` | `safety.md` | sekrety, czas stały, brak wejścia-wyjścia, dane prywatne | 0–4 | przyjęte poza SAFE-006 |
+| `SAFE` | `safety.md` | sekrety, czas stały, brak wejścia-wyjścia, dane prywatne | 0–4 | przyjęte |
 | `DET` | `determinism.md` | powtarzalność, wzorce bajtów, wydajność | 1–6 | szkic |
 
 ## Szkic a wymaganie przyjęte

@@ -78,3 +78,29 @@ one has the outcome `signed`.
 | `invalid-content` | `ceremony.CodeInvalidContent` | the content of the record version is not JSON that can be canonicalized (the `jcs` error is the underlying error) |
 | `signing-failed` | `ceremony.CodeSigningFailed` | the signature could not be built or sealed (the `signature` or `seal` error is the underlying error) |
 | `event-failed` | `ceremony.CodeEventFailed` | the event sink did not accept the event of a successful signature, so the signature was discarded |
+
+## Package `verify`
+
+Reading or writing an export fails with `*verify.Error`:
+
+| Code | Constant | Meaning |
+|---|---|---|
+| `invalid-export` | `verify.CodeInvalidExport` | the data is not an export in the documented format, or cannot be written as one |
+
+Verification itself does not fail: it gives every signature, every chain and the key registry a verdict. Verdicts
+are fixed codes too (type `verify.Verdict`); the report carries them with the message of the check that failed.
+
+| Verdict | Constant | Meaning |
+|---|---|---|
+| `valid` | `verify.Valid` | the signature is intact and is a signature of this content of this record version |
+| `content-changed` | `verify.ContentChanged` | the signature is intact; the content of the record version differs from what was signed |
+| `content-unreadable` | `verify.ContentUnreadable` | the content of the record version is not JSON that can be canonicalized |
+| `wrong-record` | `verify.WrongRecord` | the signature is intact but belongs to another record or another version |
+| `seal-invalid` | `verify.SealInvalid` | a field of the signature, or its seal, was changed after signing |
+| `key-unknown` | `verify.KeyUnknown` | the key that sealed the signature is not in the registry |
+| `key-replaced` | `verify.KeyReplaced` | the registry entry of the key holds another public key |
+| `key-not-valid` | `verify.KeyNotValid` | the key was outside its period of validity at the time of the signature |
+| `key-revoked` | `verify.KeyRevoked` | the key had been revoked at the time of the signature |
+| `malformed` | `verify.Malformed` | the signature has fields outside the format, or its identifier does not fit its content |
+| `chain-valid`, `chain-broken` | `verify.ChainValid`, `verify.ChainBroken` | the signatures of the record version do, or do not, form one complete chain |
+| `keys-valid`, `keys-broken`, `keys-not-checked` | `verify.KeysValid`, `verify.KeysBroken`, `verify.KeysNotChecked` | the key registry is, or is not, one chain from the root key; or no root key was given |
