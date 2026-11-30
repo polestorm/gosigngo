@@ -36,4 +36,5 @@ Ten sam kod działa w aplikacji, w `cmd/gosign-verify` i w teście odtworzenia k
 
 Postać kanoniczna struktury podpisu (nazwy pól JSON, wersja formatu) jest formatem danych przechowywanym latami.
 Zmiana = nowa wersja formatu, a weryfikator czyta wszystkie wcześniejsze. Wzorce bajtów w `testdata/golden/`.
-Formaty opisują ADR 0004 (pieczęć, rejestr kluczy) i ADR 0005 (podpis).
+Formaty opisują ADR 0004 (pieczęć, rejestr kluczy), ADR 0005 (podpis) i ADR 0007 (eksport, raport); opis dla
+użytkownika, po angielsku: `docs/formats.md`.

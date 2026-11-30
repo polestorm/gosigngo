@@ -1,0 +1,128 @@
+# Data formats
+
+Everything `gosigngo` asks an application to store is JSON in canonical form (RFC 8785). This page describes the
+formats so that a signature can be checked years later with nothing but this page, an RFC 8785 canonicalizer,
+SHA-256 and Ed25519. The decisions behind the formats are in the ADRs 0004, 0005 and 0007; byte-exact samples are in
+[testdata/golden](../testdata/golden).
+
+**The formats are not frozen until the first tagged release.** After that, a change means a new version name and
+the library keeps reading the old ones.
+
+Common rules: times are RFC 3339 in UTC with exactly three fractional digits (`2026-02-03T09:15:30.250Z`); binary
+values are base64 with padding, digests and identifiers lowercase hexadecimal; an unknown or missing member is an
+error when reading.
+
+## Seal
+
+A seal is an Ed25519 signature (RFC 8032, the plain variant) of this message:
+
+```
+"gosigngo-seal-v1"  0x00  purpose  0x00  payload
+```
+
+The purpose says what the seal is for (1 to 64 characters of `a-z`, `0-9`, `.`, `-`, `/`); a seal made for one
+purpose does not verify for another. Purposes in use: `gosigngo.signature.v1` (signature of a record version),
+`gosigngo.key.v1` (introduction of a key).
+
+Stored form: `{"alg":"ed25519","key":"<key identifier>","value":"<base64 of the 64-byte signature>"}`.
+
+## Key registry
+
+The identifier of a key is the SHA-256 of its 32-byte public key, in hexadecimal.
+
+```json
+{"format":"gosigngo-keys/v1","keys":[
+  {"id":"…","public_key":"<base64>","not_before":"…"},
+  {"id":"…","public_key":"<base64>","not_before":"…","not_after":"…",
+   "previous":"<id of the introducing key>","introduction":"<base64 seal value>",
+   "revoked_at":"…","revocation_reason":"…"}
+]}
+```
+
+- `not_before`, `not_after`: the period in which the key may seal; `not_after` is optional.
+- `revoked_at` with `revocation_reason`: seals claiming this time or a later one are not trusted.
+- `previous` with `introduction`: every key except the first is introduced by a seal of the key before it, with the
+  purpose `gosigngo.key.v1`, over the canonical form of
+  `{"id":…,"not_before":…,"previous":…,"public_key":…}` of the new key. The introducing key must be valid and not
+  revoked at the `not_before` of the new key.
+
+A seal is judged for the time the sealed data claims: the key must be inside its validity and not revoked at that
+time. A seal made while the key was valid stays good after the key expires or is revoked later.
+
+Not covered by any seal: `not_after`, the revocation, and all members of the first key except its identifier (which
+is derived from the public key). Keep a copy of the registry, and the identifier of the first key, outside the
+database.
+
+## Signature
+
+```json
+{"format":"gosigngo-signature/v1",
+ "signer":{"id":"<immutable account identifier>","name":"<printed name at the time of signing>"},
+ "meaning":{"code":"approval","text":"I approve this document"},
+ "time":"2026-02-03T09:15:30.250Z","time_source":"server-clock/ntp",
+ "record":{"type":"document","id":"SOP-12","version":"3"},
+ "content":{"rule":"document-content/1","alg":"sha-256","digest":"<hex>"},
+ "authentication":"password+totp","session":"<session identifier>",
+ "previous":"<id of the preceding signature of this record version, or empty>",
+ "id":"<hex>",
+ "seal":{"alg":"ed25519","key":"…","value":"…"}}
+```
+
+- `content.digest` is the digest (`sha-256`, `sha-384` or `sha-512`) of the canonical form of the content of the
+  record version; `content.rule` names the version of the application's rule for building that content.
+- The **sealed bytes** are the canonical form of the object without `id` and `seal`. The seal has the purpose
+  `gosigngo.signature.v1`.
+- `id` is the SHA-256 of the sealed bytes.
+- `previous` links the signatures of one record version into a chain: the first has an empty `previous`, each later
+  one names the `id` of the one before it.
+
+### Checking a signature by hand
+
+1. Parse the stored JSON; remove the members `id` and `seal`; canonicalize the rest (RFC 8785). These are the
+   sealed bytes.
+2. `id` must equal the SHA-256 of the sealed bytes.
+3. Find `seal.key` in the key registry; the SHA-256 of the entry's public key must equal that identifier; `time`
+   must lie inside the validity of the key and before its revocation, if any.
+4. Verify `seal.value` as an Ed25519 signature of `"gosigngo-seal-v1" 0x00 "gosigngo.signature.v1" 0x00` followed
+   by the sealed bytes.
+5. Canonicalize the content of the record version as it is today and hash it with `content.alg`; the result must
+   equal `content.digest`, and `record` must name this record and version.
+6. For all signatures of the record version, in order: the first has an empty `previous`, each next one names the
+   `id` of its predecessor, and the last is the one the application recorded as the latest.
+
+The test `TestNewAndVerify` in [signature/signature_test.go](../signature/signature_test.go) performs steps 1, 2 and
+4 without using the functions of the package.
+
+## Export
+
+A self-contained file for verification outside the application:
+
+```json
+{"format":"gosigngo-export/v1",
+ "keys":{ …key registry… },
+ "records":[
+   {"record":{"type":"document","id":"SOP-12","version":"3"},
+    "content":{ …the content of the record version, as a JSON value… },
+    "head":"<id of the latest signature as stored with the record, or empty>",
+    "signatures":[ …signatures in the order they were made… ]}
+ ]}
+```
+
+The content is embedded as a JSON value, not as a string, so its canonical form is a slice of the canonical form of
+the export.
+
+## Report
+
+`gosign-verify -json` and `verify.Report.JSON` return:
+
+```json
+{"format":"gosigngo-report/v1","valid":true,"keys":"keys-valid","keys_detail":"",
+ "records":[
+   {"type":"document","id":"SOP-12","version":"3","valid":true,"chain":"chain-valid","chain_detail":"",
+    "signatures":[{"id":"…","verdict":"valid","detail":"","signer_id":"…","signer_name":"…",
+                   "meaning_code":"…","meaning_text":"…","time":"…"}]}
+ ]}
+```
+
+The verdicts are listed in [errors.md](errors.md#package-verify). The report has no date and nothing about the
+machine: the same export and root key give the same bytes.
