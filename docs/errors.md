@@ -25,3 +25,21 @@ Errors are `*jcs.Error` with `Code`, `Offset` (byte offset in the input, or -1) 
 | `limit-size` | `jcs.CodeLimitSize` | the input is longer than `Options.MaxSize` (default 16 MiB) |
 | `limit-depth` | `jcs.CodeLimitDepth` | arrays and objects are nested deeper than `Options.MaxDepth` (default 128) |
 | `unknown-algorithm` | `jcs.CodeUnknownAlgorithm` | the digest algorithm is not `sha-256`, `sha-384` or `sha-512` |
+
+## Package `seal`
+
+Errors are `*seal.Error` with `Code`, `Message` and, where there is one, the underlying error (`errors.Unwrap`).
+
+| Code | Constant | Meaning |
+|---|---|---|
+| `invalid-purpose` | `seal.CodeInvalidPurpose` | the purpose is empty, longer than 64 characters or has characters outside `a-z`, `0-9`, `.`, `-`, `/` |
+| `unsupported-key` | `seal.CodeUnsupportedKey` | the signer or the registry entry does not hold an Ed25519 public key |
+| `signer-failed` | `seal.CodeSignerFailed` | the signer returned an error, or a signature that its own public key does not verify |
+| `unsupported-algorithm` | `seal.CodeUnsupportedAlgorithm` | the seal names an algorithm other than `ed25519` |
+| `key-unknown` | `seal.CodeKeyUnknown` | the registry has no key with the identifier the seal names |
+| `key-mismatch` | `seal.CodeKeyMismatch` | the registry entry holds a public key that does not belong to its identifier (a replaced key) |
+| `seal-invalid` | `seal.CodeSealInvalid` | the seal does not verify for this purpose and payload: the sealed data, the purpose or the seal was changed |
+| `key-not-valid` | `seal.CodeKeyNotValid` | the time of the seal is outside the period of validity of the key |
+| `key-revoked` | `seal.CodeKeyRevoked` | the key was revoked at or before the time of the seal |
+| `key-chain-broken` | `seal.CodeKeyChainBroken` | a key is not introduced by a valid seal of the key before it, back to the root key |
+| `invalid-format` | `seal.CodeInvalidFormat` | stored data (a seal or a key registry) is not in the documented format |

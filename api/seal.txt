@@ -1,0 +1,103 @@
+package github.com/polestorm/gosigngo/seal
+
+const (
+	CodeInvalidPurpose Code = "invalid-purpose"
+
+	CodeUnsupportedKey Code = "unsupported-key"
+
+	CodeSignerFailed Code = "signer-failed"
+
+	CodeUnsupportedAlgorithm Code = "unsupported-algorithm"
+
+	CodeKeyUnknown Code = "key-unknown"
+
+	CodeKeyMismatch Code = "key-mismatch"
+
+	CodeSealInvalid Code = "seal-invalid"
+
+	CodeKeyNotValid Code = "key-not-valid"
+
+	CodeKeyRevoked Code = "key-revoked"
+
+	CodeKeyChainBroken Code = "key-chain-broken"
+
+	CodeInvalidFormat Code = "invalid-format"
+)
+
+const Ed25519 = "ed25519"
+
+const PurposeKey Purpose = "gosigngo.key.v1"
+
+type Code string
+
+type Error struct {
+	Code Code
+
+	Message string
+
+	Err error
+}
+
+type Key struct {
+	ID KeyID
+
+	PublicKey ed25519.PublicKey
+
+	NotBefore time.Time
+
+	NotAfter time.Time
+
+	RevokedAt time.Time
+
+	RevocationReason string
+
+	Previous KeyID
+
+	Introduction []byte
+}
+
+type KeyID string
+
+type Keys []Key
+
+type Purpose string
+
+type Registry interface {
+	Key(id KeyID) (Key, bool)
+}
+
+type Seal struct {
+	Algorithm string
+
+	KeyID KeyID
+
+	Value []byte
+}
+
+func Introduce(previous crypto.Signer, key Key) (Key, error)
+
+func KeyIDOf(public ed25519.PublicKey) KeyID
+
+func MarshalKeys(keys Keys) ([]byte, error)
+
+func MarshalSeal(s Seal) ([]byte, error)
+
+func Message(purpose Purpose, payload []byte) ([]byte, error)
+
+func NewKey(public ed25519.PublicKey, notBefore time.Time) Key
+
+func ParseKeys(data []byte) (Keys, error)
+
+func ParseSeal(data []byte) (Seal, error)
+
+func Sign(signer crypto.Signer, purpose Purpose, payload []byte) (Seal, error)
+
+func Verify(registry Registry, purpose Purpose, payload []byte, s Seal, at time.Time) error
+
+func (e *Error) Error() string
+
+func (e *Error) Unwrap() error
+
+func (k Keys) Key(id KeyID) (Key, bool)
+
+func (k Keys) VerifyChain(root KeyID) error

@@ -1,9 +1,9 @@
 # Wymagania: pieczęć i rejestr kluczy (`seal`)
 
-Status: szkic
+Status: przyjęte
 
-Do przeglądu z tekstem RFC 8032 na początku etapu 2. Pakiet służy też `goauditgo` i `gobackupgo` (ADR 0002), więc
-nie zna podpisów osób. SEAL-002 i SEAL-007 to propozycje do decyzji w ADR etapu 2.
+Przyjęte w etapie 2 (2026-11-30); format ustala ADR 0004 (przyjęty roboczo, do potwierdzenia przez właściciela).
+Pakiet służy też `goauditgo` i `gobackupgo` (ADR 0002), więc nie zna podpisów osób.
 
 | Id | Wymaganie |
 |---|---|
@@ -15,4 +15,4 @@ nie zna podpisów osób. SEAL-002 i SEAL-007 to propozycje do decyzji w ADR etap
 | SEAL-006 | Obrót kluczy nie odbiera weryfikowalności: pieczęcie złożone starym kluczem w okresie jego ważności pozostają poprawne po dodaniu nowego klucza i po zakończeniu ważności starego. |
 | SEAL-007 | Wpis rejestru o nowym kluczu jest opieczętowany kluczem poprzednim (łańcuch kluczy), więc podmiana klucza w rejestrze jest wykrywalna od pierwszego klucza instalacji. |
 | SEAL-008 | Wektory testowe Ed25519 z RFC 8032 pkt 7.1 dają podpisy z RFC; test wycina je z pobranego tekstu RFC. |
-| SEAL-009 | Te same bajty i ten sam klucz dają tę samą pieczęć (Ed25519 jest deterministyczny); biblioteka nie dodaje losowości. |
+| SEAL-009 | Te same bajty i ten sam klucz dają tę samą pieczęć (Ed25519 jest deterministyczny); biblioteka nie dodaje losowości. Wzorce bajtów pieczęci i rejestru: `testdata/golden/seal-v1.json`, `keys-v1.json`. |

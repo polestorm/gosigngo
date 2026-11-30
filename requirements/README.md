@@ -8,7 +8,7 @@ Każde wymaganie ma identyfikator `PREFIKS-nnn`. Testy odwołują się do nich p
 | `REG` | `regulations.md` | punkty Part 11 i Aneksu 11: odwołanie do wymagań albo do obowiązku wywołującego (`CR-nnn` w `docs/caller-responsibilities.md`) | 0 | szkic |
 | `API` | `api.md` | pokrycie wymagań i przepisów, brak zależności, wzorzec API, kody błędów, dokumentacja | 0, 1 | przyjęte |
 | `JCS` | `jcs.md` | RFC 8785, I-JSON, limity, skrót | 1 | przyjęte |
-| `SEAL` | `seal.md` | pieczęć, rejestr kluczy, obrót, wycofanie | 2 | szkic |
+| `SEAL` | `seal.md` | pieczęć, rejestr kluczy, obrót, wycofanie | 2 | przyjęte |
 | `SIG` | `signature.md` | struktura, łańcuch, format danych | 2 | szkic |
 | `CER` | `ceremony.md` | ponowne uwierzytelnienie, polityka, zdarzenia | 3 | szkic |
 | `VER` | `verify.md` | weryfikacja, raport, polecenie | 4 | szkic |

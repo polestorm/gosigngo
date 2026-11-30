@@ -1,0 +1,52 @@
+# ADR 0004: format pieczęci i rejestru kluczy (`seal`)
+
+Stan: **przyjęta roboczo 2026-11-30** w trybie pracy bez pytań (właściciel dał godzinę pracy samodzielnej;
+propozycje z tego ADR przedstawiłem mu wcześniej jako rekomendacje, bez odpowiedzi). **Do potwierdzenia przez
+właściciela.** Format nie jest wydany: do pierwszego tagu można go zmienić bez migracji, podmieniając wzorce
+w `testdata/golden/`.
+
+## Kontekst
+
+Pieczęć i rejestr kluczy są przechowywane latami i mają być sprawdzalne bez naszego kodu. Ten sam klucz instalacji
+pieczętuje trzy rodzaje danych: podpisy zapisów (`gosigngo`), punkty kontrolne ścieżki audytu (`goauditgo`)
+i manifesty kopii (`gobackupgo`), ADR 0002.
+
+## Decyzja
+
+1. **Wiadomość pieczętowana** to `"gosigngo-seal-v1"`, bajt zerowy, etykieta zastosowania, bajt zerowy, ładunek.
+   Pieczęć to zwykły podpis Ed25519 (RFC 8032, bez wariantu `ctx`, którego urządzenia HSM często nie mają) tej
+   wiadomości. Etykieta ma 1–64 znaki z `a-z`, `0-9`, `.`, `-`, `/`, więc nie zawiera bajtu zerowego i podział
+   jest jednoznaczny. Pieczęć jednego zastosowania nie jest poprawną pieczęcią innego (SEAL-002).
+2. **Identyfikator klucza** to SHA-256 klucza publicznego (32 bajty) zapisany małymi cyframi szesnastkowymi
+   (64 znaki). Wpis rejestru, którego klucz nie daje swojego identyfikatora, jest błędem `key-mismatch`, więc
+   podmiana klucza pod starym identyfikatorem jest wykrywalna bez żadnych dodatkowych danych (SEAL-003).
+3. **Pieczęć w JSON**: `{"alg":"ed25519","key":"<identyfikator>","value":"<base64>"}` w postaci kanonicznej.
+4. **Rejestr kluczy w JSON**: `{"format":"gosigngo-keys/v1","keys":[…]}`; wpis ma `id`, `public_key` (base64),
+   `not_before`, opcjonalnie `not_after`, parę `revoked_at` i `revocation_reason`, parę `previous`
+   i `introduction`. Nieznana składowa jest błędem. Czasy: RFC 3339, UTC, zawsze trzy cyfry ułamka sekundy
+   (`2026-01-01T12:00:00.000Z`).
+5. **Łańcuch kluczy**: każdy klucz poza pierwszym jest wprowadzony pieczęcią poprzednika (zastosowanie
+   `gosigngo.key.v1`) nad postacią kanoniczną `{"id","not_before","previous","public_key"}` nowego klucza;
+   poprzednik musi być ważny i niewycofany w chwili `not_before` nowego. Identyfikator pierwszego klucza (korzenia)
+   wywołujący trzyma poza bazą (CR-018). `VerifyChain` wykrywa klucz dopisany, usunięty, podmieniony i przesunięty
+   początek ważności (SEAL-007).
+6. **Ocena pieczęci w czasie**: pieczęć jest sprawdzana na czas, który podaje opieczętowana treść: klucz musi być
+   wtedy w okresie ważności i nie może być wycofany (`revoked_at` ≤ czas pieczęci to odrzucenie). Pieczęć
+   z okresu ważności pozostaje poprawna po jego końcu i po późniejszym wycofaniu (SEAL-005, SEAL-006).
+7. **Wspólny czytnik JSON** formatów danych to pakiet wewnętrzny `internal/cjson` (na `jcs`); używają go `seal`
+   i `signature`. Biblioteka nie importuje `encoding/json`, bo wciąga `fmt` i `os` (SAFE-001).
+
+## Czego ten format nie chroni
+
+- Koniec ważności i wycofanie nie są objęte pieczęcią wprowadzającą (zmieniają się po wprowadzeniu klucza). Kto
+  może pisać do rejestru, może usunąć wycofanie; chroni przed tym kopia rejestru poza bazą (CR-018), nie format.
+- Czas pieczęci pochodzi z opieczętowanej treści. Kto ukradł klucz prywatny, może złożyć pieczęć z czasem sprzed
+  wycofania; dlatego przy kompromitacji `revoked_at` ustawia się na chwilę kompromitacji, nie jej wykrycia, a
+  podpisy z okresu wątpliwego ocenia człowiek. Zewnętrzny znacznik czasu (pytanie 2) usunąłby tę lukę.
+
+## Konsekwencje
+
++ pieczęć sprawdzi dowolna implementacja Ed25519 po złożeniu wiadomości według pkt 1;
++ jeden rejestr i jeden klucz dla trzech zastosowań bez ryzyka przeniesienia pieczęci między nimi;
+− zmiana któregokolwiek punktu po wydaniu to nowa wersja formatu (`gosigngo-seal-v2`, `gosigngo-keys/v2`), a
+  weryfikator czyta wszystkie wcześniejsze.
