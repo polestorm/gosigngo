@@ -28,3 +28,30 @@
    Part 11 §11.10(j) (zasady odpowiedzialności za działania pod podpisem) i Aneks 11 pkt 15 (zwolnienie serii
    podpisem elektronicznym). Czy dopisać je do K1? Rekomendacja: tak; oba są w całości albo prawie w całości po
    stronie wywołującego, więc nie zmieniają zakresu biblioteki.
+
+## Stan po etapach 1–5 (2026-11-30)
+
+Pytania 2–5 nie mają decyzji właściciela; kod poszedł za rekomendacjami tam, gdzie musiał coś przyjąć:
+
+- pytanie 2 (źródło czasu): podpis ma pole `time_source`, czas podaje zegar wywołującego; znacznika TSA nie ma;
+- pytanie 3 (podpis kwalifikowany): `authentication` jest otwartym kodem, nic więcej;
+- pytanie 4 (podpisy grupowe): nie zrobione; każdy podpis to osobna ceremonia;
+- pytanie 5 (wycofanie podpisu): bez osobnego rodzaju wpisu; unieważnienie da się wyrazić zwykłym podpisem
+  o znaczeniu z listy wywołującego w tym samym łańcuchu.
+
+Nowe pytania:
+
+8. **Potwierdzenie ADR 0004–0007.** Formaty pieczęci, rejestru kluczy, podpisu, eksportu i raportu oraz zasady
+   ceremonii przyjąłem roboczo podczas godziny pracy samodzielnej (2026-11-30). Po pierwszym tagu formatów nie da
+   się zmienić bez nowej wersji. Do przeczytania przed potwierdzeniem: `docs/formats.md` (całość formatów na
+   jednej stronie) i sekcje „Czego ten format nie chroni” oraz „Znane ograniczenia” w ADR 0004 i 0007.
+9. **Wpis klucza korzenia opieczętowany nim samym.** Dziś pola pierwszego klucza w rejestrze (początek i koniec
+   ważności) nie są objęte żadną pieczęcią: `TestEveryByteOfTheExport` pokazuje 47 zmian pojedynczego bitu, które
+   przechodzą, wszystkie w tych datach. Gdyby korzeń wprowadzał sam siebie (ta sama pieczęć co dla następnych
+   kluczy), początek jego ważności byłby chroniony przed każdym, kto nie ma klucza prywatnego. Koszt: zmiana
+   formatu rejestru (przed wydaniem darmowa). Rekomendacja: tak. Koniec ważności i wycofanie pozostaną
+   niechronione z natury (zmieniają się po wprowadzeniu klucza); chroni je kopia rejestru poza bazą.
+10. **Porównanie z innymi implementacjami RFC 8785.** README nie ma tabeli porównania z konkurencją. Kandydaci
+    (czarna skrzynka, bez czytania kodu): implementacje wymienione w dodatku G RFC 8785 i pakiety Go. Co mierzyć:
+    zgodność na wektorach RFC i na wsadzie liczbowym, odrzucanie wejść spoza I-JSON, szybkość. Do decyzji, czy
+    i kiedy; wymaga zgody na instalację cudzych pakietów jako narzędzi porównania.
