@@ -2,8 +2,7 @@
 
 Status: przyjęte
 
-Przyjęte w etapie 4 (2026-11-30); format eksportu, werdykty i raport: ADR 0007 (przyjęty roboczo, do potwierdzenia
-przez właściciela).
+Przyjęte w etapie 4 (2026-11-30); format eksportu, werdykty i raport: ADR 0007 (przyjęty 2026-11-30).
 
 | Id | Wymaganie |
 |---|---|

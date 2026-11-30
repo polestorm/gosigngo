@@ -1,9 +1,7 @@
 # ADR 0004: format pieczęci i rejestru kluczy (`seal`)
 
-Stan: **przyjęta roboczo 2026-11-30** w trybie pracy bez pytań (właściciel dał godzinę pracy samodzielnej;
-propozycje z tego ADR przedstawiłem mu wcześniej jako rekomendacje, bez odpowiedzi). **Do potwierdzenia przez
-właściciela.** Format nie jest wydany: do pierwszego tagu można go zmienić bez migracji, podmieniając wzorce
-w `testdata/golden/`.
+Stan: **przyjęta 2026-11-30** (decyzja właściciela; treść przyjęta roboczo tego samego dnia w trybie pracy bez pytań i potwierdzona po przedstawieniu). Format nie jest wydany:
+do pierwszego tagu można go zmienić bez migracji, podmieniając wzorce w `testdata/golden/`.
 
 ## Kontekst
 
@@ -40,6 +38,8 @@ i manifesty kopii (`gobackupgo`), ADR 0002.
 
 ## Czego ten format nie chroni
 
+- Korzeń wycofany z datą nie późniejszą niż własny początek ważności nie przechodzi sprawdzenia łańcucha, bo jego
+  samopieczęć jest oceniana na `not_before`. To zamierzone: taki rejestr nie ma żadnego okresu zaufania.
 - Koniec ważności i wycofanie nie są objęte pieczęcią wprowadzającą (zmieniają się po wprowadzeniu klucza). Kto
   może pisać do rejestru, może usunąć wycofanie; chroni przed tym kopia rejestru poza bazą (CR-018), nie format.
 - Samopieczęć korzenia chroni początek jego ważności przed każdym, kto nie ma klucza prywatnego korzenia. Nie

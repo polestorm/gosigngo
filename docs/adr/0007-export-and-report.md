@@ -1,6 +1,6 @@
 # ADR 0007: eksport do weryfikacji, werdykty i raport (`verify`)
 
-Stan: **przyjęta roboczo 2026-11-30** w trybie pracy bez pytań. **Do potwierdzenia przez właściciela.** Format nie
+Stan: **przyjęta 2026-11-30** (decyzja właściciela; treść przyjęta roboczo tego samego dnia w trybie pracy bez pytań i potwierdzona po przedstawieniu). Format nie
 jest wydany.
 
 ## Decyzja

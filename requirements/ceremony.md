@@ -2,8 +2,7 @@
 
 Status: przyjęte
 
-Przyjęte w etapie 3 (2026-11-30) po przeglądzie z tekstem §11.200 i §11.300 (eCFR); decyzje: ADR 0006 (przyjęty
-roboczo, do potwierdzenia przez właściciela). Realizacją ponownego uwierzytelnienia jest np. `goauthgo`; `gosigngo`
+Przyjęte w etapie 3 (2026-11-30) po przeglądzie z tekstem §11.200 i §11.300 (eCFR); decyzje: ADR 0006 (przyjęty 2026-11-30). Realizacją ponownego uwierzytelnienia jest np. `goauthgo`; `gosigngo`
 jej nie importuje.
 
 | Id | Wymaganie |

@@ -1,6 +1,6 @@
 # ADR 0006: ceremonia podpisu (`ceremony`)
 
-Stan: **przyjęta roboczo 2026-11-30** w trybie pracy bez pytań. **Do potwierdzenia przez właściciela.** API nie
+Stan: **przyjęta 2026-11-30** (decyzja właściciela; treść przyjęta roboczo tego samego dnia w trybie pracy bez pytań i potwierdzona po przedstawieniu). API nie
 jest wydane.
 
 ## Decyzja

@@ -2,7 +2,7 @@
 
 Status: przyjęte
 
-Przyjęte w etapie 2 (2026-11-30); format ustala ADR 0005 (przyjęty roboczo, do potwierdzenia przez właściciela).
+Przyjęte w etapie 2 (2026-11-30); format ustala ADR 0005 (przyjęty 2026-11-30).
 
 | Id | Wymaganie |
 |---|---|

@@ -41,7 +41,7 @@ Pytania 2–5 nie mają decyzji właściciela; kod poszedł za rekomendacjami ta
 
 Nowe pytania:
 
-8. **Potwierdzenie ADR 0004–0007.** Formaty pieczęci, rejestru kluczy, podpisu, eksportu i raportu oraz zasady
+8. **Potwierdzenie ADR 0004–0007.** **Rozstrzygnięte 2026-11-30: wszystkie cztery przyjęte (decyzja właściciela).** Formaty pieczęci, rejestru kluczy, podpisu, eksportu i raportu oraz zasady
    ceremonii przyjąłem roboczo podczas godziny pracy samodzielnej (2026-11-30). Po pierwszym tagu formatów nie da
    się zmienić bez nowej wersji. Do przeczytania przed potwierdzeniem: `docs/formats.md` (całość formatów na
    jednej stronie) i sekcje „Czego ten format nie chroni” oraz „Znane ograniczenia” w ADR 0004 i 0007.

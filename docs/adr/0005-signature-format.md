@@ -1,7 +1,6 @@
 # ADR 0005: format podpisu zapisu (`signature`)
 
-Stan: **przyjęta roboczo 2026-11-30** w trybie pracy bez pytań, razem z ADR 0004. **Do potwierdzenia przez
-właściciela.** Format nie jest wydany: do pierwszego tagu można go zmienić bez migracji.
+Stan: **przyjęta 2026-11-30** (decyzja właściciela; treść przyjęta roboczo tego samego dnia w trybie pracy bez pytań i potwierdzona po przedstawieniu). Format nie jest wydany: do pierwszego tagu można go zmienić bez migracji.
 
 ## Decyzja
 
