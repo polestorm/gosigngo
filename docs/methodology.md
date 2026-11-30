@@ -110,7 +110,7 @@ A signature must be verifiable without the application and without this library.
 implements the steps of [formats.md](formats.md#checking-a-signature-by-hand) in Node.js with no packages: its own
 RFC 8785 canonicalization (sorted members, `JSON.stringify` for primitives), SHA-2 and Ed25519 from the Node.js
 standard library. `TestIndependentVerification` in `tools/compare` runs it on `testdata/golden/export-v1.json`
-(expected: all 4 signatures, both chains and both keys valid) and on five tampered copies (expected: each
+(expected: all 4 signatures, both chains and both keys valid) and on six tampered copies (expected: each
 rejected with the step that failed).
 
 ```sh

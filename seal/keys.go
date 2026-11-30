@@ -30,9 +30,10 @@ type Key struct {
 	RevokedAt time.Time
 	// RevocationReason says why the key was revoked.
 	RevocationReason string
-	// Previous is the key that introduced this one; empty for the first key of an installation.
+	// Previous is the key that introduced this one. The first key of an installation (the root key) introduces
+	// itself: its Previous is its own ID.
 	Previous KeyID
-	// Introduction is the seal value of Previous over this entry (see Introduce); empty for the first key.
+	// Introduction is the seal value of Previous over this entry (see Introduce).
 	Introduction []byte
 }
 
@@ -56,7 +57,8 @@ func (k Keys) Key(id KeyID) (Key, bool) {
 }
 
 // NewKey returns the registry entry of a public key valid from notBefore, with the identifier filled in. Times
-// in the registry have millisecond precision.
+// in the registry have millisecond precision. The entry is not yet introduced: pass it to [Introduce] before it
+// goes into a stored registry.
 func NewKey(public ed25519.PublicKey, notBefore time.Time) Key {
 	return Key{ID: KeyIDOf(public), PublicKey: public, NotBefore: notBefore.UTC().Truncate(time.Millisecond)}
 }
@@ -75,7 +77,8 @@ func introductionPayload(k Key) ([]byte, error) {
 
 // Introduce returns key with Previous and Introduction set: the key behind previous seals the identifier, the
 // public key and the start of validity of the new key. The previous key must be valid at key.NotBefore for the
-// chain to verify.
+// chain to verify. The first key of an installation (the root key) is introduced by itself: pass its own signer
+// as previous. Only the root key may do that.
 func Introduce(previous crypto.Signer, key Key) (Key, error) {
 	if err := key.check(key.ID); err != nil {
 		return Key{}, err
@@ -98,8 +101,8 @@ func Introduce(previous crypto.Signer, key Key) (Key, error) {
 }
 
 // VerifyChain checks that the registry is one chain from the root key: every entry holds the public key of its
-// identifier, identifiers are unique, the root has no predecessor, and every other key is introduced by a seal
-// of its predecessor that was valid at the start of validity of the new key. The caller keeps the identifier of
+// identifier, identifiers are unique, the root key is introduced by its own seal and no other key is, and every
+// other key is introduced by a seal of its predecessor that was valid at the start of validity of the new key. The caller keeps the identifier of
 // the root key outside the registry. A failure gives [CodeKeyChainBroken], [CodeKeyMismatch] or
 // [CodeUnsupportedKey].
 func (k Keys) VerifyChain(root KeyID) error {
@@ -117,8 +120,11 @@ func (k Keys) VerifyChain(root KeyID) error {
 	if !ok {
 		return fail(CodeKeyChainBroken, "the root key "+shortID(root)+" is not in the registry")
 	}
-	if rootKey.Previous != "" || len(rootKey.Introduction) != 0 {
-		return fail(CodeKeyChainBroken, "the root key has a predecessor")
+	if rootKey.Previous != root {
+		return fail(CodeKeyChainBroken, "the root key is not introduced by itself")
+	}
+	if err := k.verifyIntroduction(rootKey); err != nil {
+		return err
 	}
 	linked := map[KeyID]bool{root: true} // klucze, od których droga do korzenia jest już sprawdzona
 	for _, key := range k {
@@ -131,13 +137,11 @@ func (k Keys) VerifyChain(root KeyID) error {
 			if cur.Previous == "" || !ok {
 				return fail(CodeKeyChainBroken, "key "+shortID(cur.ID)+" has no predecessor in the registry")
 			}
-			payload, err := introductionPayload(cur)
-			if err != nil {
-				return &Error{Code: CodeInvalidFormat, Message: "the key cannot be written as JSON", Err: err}
+			if cur.Previous == cur.ID {
+				return fail(CodeKeyChainBroken, "key "+shortID(cur.ID)+" introduces itself and is not the root key")
 			}
-			intro := Seal{Algorithm: Ed25519, KeyID: previous.ID, Value: cur.Introduction}
-			if err := Verify(k, PurposeKey, payload, intro, cur.NotBefore); err != nil {
-				return &Error{Code: CodeKeyChainBroken, Message: "key " + shortID(cur.ID) + " is not introduced by its predecessor", Err: err}
+			if err := k.verifyIntroduction(cur); err != nil {
+				return err
 			}
 			path = append(path, cur.ID)
 			cur = previous
@@ -149,11 +153,29 @@ func (k Keys) VerifyChain(root KeyID) error {
 	return nil
 }
 
+// verifyIntroduction sprawdza pieczęć wprowadzającą wpisu: pieczęć klucza Previous nad ładunkiem wprowadzenia,
+// oceniana na początek ważności wpisu. Dla korzenia Previous to on sam.
+func (k Keys) verifyIntroduction(key Key) error {
+	payload, err := introductionPayload(key)
+	if err != nil {
+		return &Error{Code: CodeInvalidFormat, Message: "the key cannot be written as JSON", Err: err}
+	}
+	intro := Seal{Algorithm: Ed25519, KeyID: key.Previous, Value: key.Introduction}
+	if err := Verify(k, PurposeKey, payload, intro, key.NotBefore); err != nil {
+		return &Error{Code: CodeKeyChainBroken, Message: "key " + shortID(key.ID) + " is not introduced by a valid seal of key " + shortID(key.Previous), Err: err}
+	}
+	return nil
+}
+
 // MarshalKeys returns the registry as canonical JSON, for export and for the copy kept outside the database:
-// {"format":"gosigngo-keys/v1","keys":[…]}, the keys in the order given.
+// {"format":"gosigngo-keys/v1","keys":[…]}, the keys in the order given. Every entry must be introduced (see
+// [Introduce]); an entry without Previous and Introduction gives [CodeInvalidFormat].
 func MarshalKeys(keys Keys) ([]byte, error) {
 	var items [][]byte
 	for _, k := range keys {
+		if k.Previous == "" || len(k.Introduction) == 0 {
+			return nil, fail(CodeInvalidFormat, "key "+shortID(k.ID)+" is not introduced; the root key introduces itself")
+		}
 		var b cjson.Builder
 		b.String("id", string(k.ID))
 		b.String("public_key", base64.StdEncoding.EncodeToString(k.PublicKey))
@@ -165,10 +187,8 @@ func MarshalKeys(keys Keys) ([]byte, error) {
 			b.String("revoked_at", formatTime(k.RevokedAt))
 			b.String("revocation_reason", k.RevocationReason)
 		}
-		if k.Previous != "" {
-			b.String("previous", string(k.Previous))
-			b.String("introduction", base64.StdEncoding.EncodeToString(k.Introduction))
-		}
+		b.String("previous", string(k.Previous))
+		b.String("introduction", base64.StdEncoding.EncodeToString(k.Introduction))
 		item, err := b.Bytes()
 		if err != nil {
 			return nil, &Error{Code: CodeInvalidFormat, Message: "key " + shortID(k.ID) + " cannot be written as JSON", Err: err}
@@ -203,10 +223,10 @@ func ParseKeys(data []byte) (Keys, error) {
 	}
 	keys := Keys{}
 	for _, item := range list.Items {
-		f, ok := stringFields(item, []string{"id", "public_key", "not_before"},
-			[]string{"not_after", "revoked_at", "revocation_reason", "previous", "introduction"})
+		f, ok := stringFields(item, []string{"id", "public_key", "not_before", "previous", "introduction"},
+			[]string{"not_after", "revoked_at", "revocation_reason"})
 		if !ok {
-			return bad("a key has members outside the format, or lacks id, public_key or not_before")
+			return bad("a key has members outside the format, or lacks id, public_key, not_before, previous or introduction")
 		}
 		k := Key{ID: KeyID(f["id"]), Previous: KeyID(f["previous"]), RevocationReason: f["revocation_reason"]}
 		if k.PublicKey, err = base64.StdEncoding.Strict().DecodeString(f["public_key"]); err != nil || len(k.PublicKey) != ed25519.PublicKeySize {
@@ -228,13 +248,11 @@ func ParseKeys(data []byte) (Keys, error) {
 				return bad("revoked_at is not a UTC time with milliseconds")
 			}
 		}
-		_, hasPrevious := f["previous"]
-		if s, has := f["introduction"]; has != hasPrevious || hasPrevious && k.Previous == "" {
-			return bad("previous and introduction come together")
-		} else if has {
-			if k.Introduction, err = base64.StdEncoding.Strict().DecodeString(s); err != nil || len(k.Introduction) != ed25519.SignatureSize {
-				return bad("introduction is not a base64 Ed25519 signature")
-			}
+		if k.Previous == "" {
+			return bad("previous is empty; the root key names itself")
+		}
+		if k.Introduction, err = base64.StdEncoding.Strict().DecodeString(f["introduction"]); err != nil || len(k.Introduction) != ed25519.SignatureSize {
+			return bad("introduction is not a base64 Ed25519 signature")
 		}
 		keys = append(keys, k)
 	}

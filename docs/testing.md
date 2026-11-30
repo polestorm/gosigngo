@@ -9,7 +9,7 @@
 | pieczęć i podpis | `seal/seal_test.go`, `signature/signature_test.go` | wektory RFC 8032, ingerencja w każde pole, przeniesienie podpisu, łańcuch kluczy i podpisów, odrzucanie zapisów spoza formatu (część K3; pełny katalog w etapie 4) |
 | tabele `jcs` | `jcs/jcs_test.go` | wejścia przyjęte z wynikiem, odrzucone z kodem i pozycją, kolejność UTF-16, niezmienniki przeciw `encoding/json` |
 | zapis liczb | `tools/compare` (Node.js, czarna skrzynka) | 10⁷ losowych `float64` z ustalonego ziarna + przypadki brzegowe (K2) |
-| ingerencje | `TestTamperCatalog`, `TestEveryByteOfTheExport`, `TestKnownLimits` (`verify`) | K3: 31 scenariuszy z opisem i werdyktem; każdy bit eksportu wzorcowego; ograniczenia zapisane testem |
+| ingerencje | `TestTamperCatalog`, `TestEveryByteOfTheExport`, `TestKnownLimits` (`verify`) | K3: 32 scenariusze z opisem i werdyktem; każdy bit eksportu wzorcowego; ograniczenia zapisane testem |
 | wymagania | `TestRequirementsCovered`, `TestAPISnapshot` | K4 |
 | odporność | `FuzzCanonicalize`, `FuzzVerify` | K5 (na Synology, według reguł rodziny) |
 | sekrety | `TestSecretsNeverLeak` (`ceremony`), `TestNoIOImports` | K6 |
@@ -33,7 +33,9 @@ Jak powtórzyć każdy pomiar: `docs/methodology.md`.
 |---|---|---|---|
 | 2026-11-30 | `fc8a2d3` | K7: podpis z pieczęcią 0,061 ms (próg 1 ms); weryfikacja 10 000 podpisów 385,213 ms (próg 1000 ms); kanonikalizacja 1 MiB JSON 5,253 ms (próg 20 ms); mediany z 15 przebiegów | Apple M4, 10 rdzeni, macOS 27, zasilanie sieciowe, Go 1.26.6; surowy wynik: `docs/results/bench-2026-11-30.tsv`; metoda: `docs/methodology.md` |
 | 2026-11-30 | `3f22d4d` | K3: `TestTamperCatalog` 31 scenariuszy, wszystkie wykryte z oczekiwanym werdyktem; `TestEveryByteOfTheExport` 12 315 zmian pojedynczego bitu eksportu wzorcowego (4105 bajtów), wszystkie wykryte poza 47 zmianami w datach ważności wpisu klucza korzenia (zakres nieobjęty pieczęcią, ADR 0004) | `go test ./verify -v` |
+| 2026-11-30 | drzewo robocze po `92d34fa` (korzeń opieczętowany nim samym, pytanie 9; commit do uzupełnienia) | K3: `TestTamperCatalog` 32 scenariusze, wszystkie wykryte z oczekiwanym werdyktem; `TestEveryByteOfTheExport` 12 867 zmian pojedynczego bitu eksportu wzorcowego (4289 bajtów), 12 839 wykrytych; 28 przechodzi, wszystkie w końcu ważności (`not_after`) wpisu klucza korzenia (zakres nieobjęty pieczęcią, ADR 0004). Zastępuje wynik z `3f22d4d` | `go test ./verify -v` |
 | 2026-11-30 | `35314b2` | K1, K4, K9: pakiet dowodów kompletny: 27 punktów przepisów (19 z wymaganiami biblioteki, 8 w całości po stronie wywołującego), 75 wymagań przyjętych, każde z testem; 86 testów przebiegu, 0 nieudanych, 0 pominiętych | `go -C tools/evidence run . -root ../..`; raport: `docs/results/evidence-2026-11-30.md`; darwin/arm64, Go 1.26.6, Node.js v26.11.1 |
+| 2026-11-30 | drzewo robocze po `92d34fa` (korzeń opieczętowany nim samym; commit do uzupełnienia) | K1, K4, K9: pakiet dowodów kompletny: 27 punktów przepisów, 76 wymagań przyjętych (nowe SEAL-010), każde z testem; 87 testów przebiegu, 0 nieudanych, 0 pominiętych. Zastępuje raport z `35314b2` | `go -C tools/evidence run . -root ../..`; raport: `docs/results/evidence-2026-11-30.md`; darwin/arm64, Go 1.26.6, Node.js v26.11.1 |
 | 2026-11-30 | drzewo robocze po `020212f` (poprawka budowania 32-bitowego) | K8, DET-001: testy `jcs`, `seal`, `signature`, `verify` jako binarki linux/386 (z `-test.short`): wszystkie przeszły, w tym wzorce bajtów z `testdata/golden` i wektory RFC, czyli te same bajty na platformie 32-bitowej | binarki z `GOOS=linux GOARCH=386 go test -c`, uruchomione na Synology DS224+ (x86_64, jądro Linux); `go vet` skrośnie dla linux/386, linux/arm, windows/386, js/wasm |
 
 ## Sprawdzenie narzędzi (to nie są pomiary kryteriów)

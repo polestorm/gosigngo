@@ -28,3 +28,9 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
   kompilacją skrośną, poprawione, CI uruchamia testy z `GOARCH=386`.
 - 2026-11-30, dokumentacja: z etapu 6: `tools/bench` (K7), `tools/evidence` (K9), tabela przepisów przyjęta (K1).
   Przyjęte wymagania: DET-001–003, EVD-001–002; wszystkie 75 wymagań jest przyjętych i ma testy.
+- 2026-11-30, format danych: wpis pierwszego klucza w rejestrze `gosigngo-keys/v1` jest opieczętowany nim samym
+  (`previous` równe własnemu `id`, `introduction` wymagane w każdym wpisie); decyzja właściciela, pytanie 9,
+  ADR 0004 pkt 5. Format był niewydany, więc bez nowej wersji; wzorce `keys-v1.json` i `export-v1.json`
+  odtworzone. Zachowanie: `VerifyChain` odrzuca korzeń bez samopieczęci i każdy inny klucz, który wprowadza sam
+  siebie; `MarshalKeys` i `ParseKeys` odrzucają wpis bez wprowadzenia. API bez zmian. Nowe wymaganie: SEAL-010
+  (razem 76). Katalog ingerencji: 32 scenariusze.

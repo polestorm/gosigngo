@@ -15,15 +15,15 @@ criteria:
 | Criterion | Result on 2026-11-30 | Raw result |
 |---|---|---|
 | Number serialization equal to ECMAScript (RFC 8785) | 12 028 136 values, 10 000 000 of them random bit patterns: 0 differences from Node.js v26.11.1 ¹ | [numbers-2026-11-30.tsv](docs/results/numbers-2026-11-30.tsv) |
-| Tampering detected | 31 of 31 catalogued scenarios; 12 268 of 12 315 single-bit changes of a stored export ² | [testing.md](docs/testing.md) |
+| Tampering detected | 32 of 32 catalogued scenarios; 12 839 of 12 867 single-bit changes of a stored export ² | [testing.md](docs/testing.md) |
 | One signature with seal | 0.061 ms (threshold 1 ms) ³ | [bench-2026-11-30.tsv](docs/results/bench-2026-11-30.tsv) |
 | Verifying 10 000 signatures | 385 ms (threshold 1 s) ³ | same |
 | Canonicalizing 1 MiB of JSON | 5.3 ms (threshold 20 ms) ³ | same |
-| Verifiable without this library | the golden export verifies in a short Node.js script that uses no code of `gosigngo`; five tampered copies do not | [verify.js](tools/compare/verify.js) |
-| Regulation points traced to tests | 27 points, 75 requirements, 86 tests passed ⁴ | [evidence-2026-11-30.md](docs/results/evidence-2026-11-30.md) |
+| Verifiable without this library | the golden export verifies in a short Node.js script that uses no code of `gosigngo`; six tampered copies do not | [verify.js](tools/compare/verify.js) |
+| Regulation points traced to tests | 27 points, 76 requirements, 87 tests passed ⁴ | [evidence-2026-11-30.md](docs/results/evidence-2026-11-30.md) |
 
 ¹ Input generated from a fixed seed; method in [methodology.md](docs/methodology.md#number-serialization-against-ecmascript-criterion-k2).
-² The 47 changes that pass are all inside the validity dates of the entry of the root key, which no seal covers; see
+² The 28 changes that pass are all inside the end of validity of the entry of the root key, which no seal covers; see
 "Where it is weak" below and [formats.md](docs/formats.md#key-registry).
 ³ Medians of 15 runs on one machine (Apple M4); a statement about that machine on that day. Method in
 [methodology.md](docs/methodology.md#performance-criterion-k7).
@@ -106,8 +106,9 @@ steps are in [docs/formats.md](docs/formats.md#checking-a-signature-by-hand).
   key can seal entries with an earlier time.
 - **Three things only the application can prevent:** a signature removed from the end of a chain is detected only if
   the application stores the identifier of the latest signature with the record; a key registry replaced as a whole
-  is detected only if the verifier knows the identifier of the first key from elsewhere; the validity dates and the
-  revocation of a key in the registry are not sealed, so a copy of the registry must be kept outside the database.
+  is detected only if the verifier knows the identifier of the first key from elsewhere; the end of validity and the
+  revocation of a key in the registry are not sealed (they change after the key is introduced), so a copy of the
+  registry must be kept outside the database.
 - **Stricter than RFC 8785.** `jcs` rejects, by default, a number that an IEEE 754 double cannot hold without losing
   digits (for example `12345678901234567890`), because two different contents would otherwise have the same digest;
   such values go into strings. It also rejects Unicode noncharacters, as I-JSON (RFC 7493) requires. Content that

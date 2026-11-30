@@ -32,7 +32,8 @@ The identifier of a key is the SHA-256 of its 32-byte public key, in hexadecimal
 
 ```json
 {"format":"gosigngo-keys/v1","keys":[
-  {"id":"…","public_key":"<base64>","not_before":"…"},
+  {"id":"…","public_key":"<base64>","not_before":"…",
+   "previous":"<the same id: the first key introduces itself>","introduction":"<base64 seal value>"},
   {"id":"…","public_key":"<base64>","not_before":"…","not_after":"…",
    "previous":"<id of the introducing key>","introduction":"<base64 seal value>",
    "revoked_at":"…","revocation_reason":"…"}
@@ -41,17 +42,17 @@ The identifier of a key is the SHA-256 of its 32-byte public key, in hexadecimal
 
 - `not_before`, `not_after`: the period in which the key may seal; `not_after` is optional.
 - `revoked_at` with `revocation_reason`: seals claiming this time or a later one are not trusted.
-- `previous` with `introduction`: every key except the first is introduced by a seal of the key before it, with the
+- `previous` with `introduction` (both required): every key is introduced by a seal of the key before it, with the
   purpose `gosigngo.key.v1`, over the canonical form of
   `{"id":…,"not_before":…,"previous":…,"public_key":…}` of the new key. The introducing key must be valid and not
-  revoked at the `not_before` of the new key.
+  revoked at the `not_before` of the new key. The first key of the installation (the root key) introduces itself:
+  its `previous` is its own `id` and the seal is made with its own key. No other key may introduce itself.
 
 A seal is judged for the time the sealed data claims: the key must be inside its validity and not revoked at that
 time. A seal made while the key was valid stays good after the key expires or is revoked later.
 
-Not covered by any seal: `not_after`, the revocation, and all members of the first key except its identifier (which
-is derived from the public key). Keep a copy of the registry, and the identifier of the first key, outside the
-database.
+Not covered by any seal: `not_after` and the revocation of every key, because they change after the key was
+introduced. Keep a copy of the registry, and the identifier of the first key, outside the database.
 
 ## Signature
 

@@ -11,7 +11,8 @@ powtarzane. Ten plik podaje to, co własne dla projektu.
 **Stan 2026-11-30: etapy 0–5 zrobione (infrastruktura, `jcs`, `seal`, `signature`, `ceremony`, `verify`,
 `cmd/gosign-verify`, `manifest`).** ADR 0001 jest przyjęty
 (2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. **ADR 0004–0007 (formaty pieczęci, rejestru kluczy, podpisu
-i eksportu, ceremonia, werdykty) są przyjęte roboczo i czekają na potwierdzenie właściciela.** Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
+i eksportu, ceremonia, werdykty) są przyjęte roboczo i czekają na potwierdzenie właściciela.** Pytanie 9
+rozstrzygnięte (2026-11-30): wpis klucza korzenia jest opieczętowany nim samym (ADR 0004 pkt 5, SEAL-010). Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
 `README.md`, potem `docs/adr/0001-scope-and-acceptance.md`, `docs/design.md`, `docs/roadmap.md`,
 `docs/provenance.md` i `docs/adr/open-questions.md`.
 

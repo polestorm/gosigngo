@@ -15,7 +15,8 @@ import (
 func ExampleRecord() {
 	seed := sha256.Sum256([]byte("example only"))
 	key := ed25519.NewKeyFromSeed(seed[:])
-	registry := seal.Keys{seal.NewKey(key.Public().(ed25519.PublicKey), time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))}
+	first, _ := seal.Introduce(key, seal.NewKey(key.Public().(ed25519.PublicKey), time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))) // the first key introduces itself
+	registry := seal.Keys{first}
 
 	record := signature.Record{Type: "document", ID: "SOP-12", Version: "3"}
 	content := []byte(`{"number":"SOP-12","version":3,"title":"Cleaning of line 2"}`)

@@ -14,7 +14,8 @@ func ExampleSign() {
 	seed := sha256.Sum256([]byte("example only"))
 	key := ed25519.NewKeyFromSeed(seed[:])
 	created := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	registry := seal.Keys{seal.NewKey(key.Public().(ed25519.PublicKey), created)}
+	first, _ := seal.Introduce(key, seal.NewKey(key.Public().(ed25519.PublicKey), created)) // the first key introduces itself
+	registry := seal.Keys{first}
 
 	payload := []byte(`{"record":"SOP-12","version":3}`)
 	s, err := seal.Sign(key, "example.record.v1", payload)

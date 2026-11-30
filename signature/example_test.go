@@ -15,7 +15,8 @@ func Example() {
 	// The installation key; in production it stays behind a crypto.Signer.
 	seed := sha256.Sum256([]byte("example only"))
 	key := ed25519.NewKeyFromSeed(seed[:])
-	registry := seal.Keys{seal.NewKey(key.Public().(ed25519.PublicKey), time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))}
+	first, _ := seal.Introduce(key, seal.NewKey(key.Public().(ed25519.PublicKey), time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))) // the first key introduces itself
+	registry := seal.Keys{first}
 
 	// The application freezes version 3 of the record and builds its content by its own, versioned rule.
 	record := signature.Record{Type: "document", ID: "SOP-12", Version: "3"}

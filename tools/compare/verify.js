@@ -38,7 +38,7 @@ const [file, root] = process.argv.slice(2);
 const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
 if (doc.format !== 'gosigngo-export/v1' || doc.keys.format !== 'gosigngo-keys/v1') fail('unknown format');
 
-// Key registry: identifiers derived from the public keys, every key but the root introduced by its predecessor.
+// Key registry: identifiers derived from the public keys, every key introduced by its predecessor, the root key by itself.
 const keys = new Map();
 for (const k of doc.keys.keys) {
   if (sha('sha-256', Buffer.from(k.public_key, 'base64')) !== k.id) fail('key ' + k.id + ' has another public key');
@@ -46,9 +46,9 @@ for (const k of doc.keys.keys) {
 }
 const usable = (key, time) =>
   time >= key.not_before && (!key.not_after || time <= key.not_after) && (!key.revoked_at || time < key.revoked_at);
-if (!keys.has(root) || keys.get(root).previous) fail('root key missing');
+if (!keys.has(root) || keys.get(root).previous !== root) fail('root key missing');
 for (const k of keys.values()) {
-  if (k.id === root) continue;
+  if (k.id !== root && k.previous === k.id) fail('key ' + k.id + ' introduces itself and is not the root key');
   const prev = keys.get(k.previous);
   const payload = canonical({ id: k.id, not_before: k.not_before, previous: k.previous, public_key: k.public_key });
   if (!prev || !usable(prev, k.not_before) || !ed25519Verify(prev.public_key, sealMessage('gosigngo.key.v1', payload), k.introduction)) {

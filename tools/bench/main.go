@@ -130,7 +130,11 @@ func measure(runs int) ([]*measurement, error) {
 	seed := sha256.Sum256([]byte("gosigngo bench key"))
 	key := ed25519.NewKeyFromSeed(seed[:])
 	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
-	registry := seal.Keys{seal.NewKey(key.Public().(ed25519.PublicKey), at.AddDate(0, -1, 0))}
+	first, err := seal.Introduce(key, seal.NewKey(key.Public().(ed25519.PublicKey), at.AddDate(0, -1, 0)))
+	if err != nil {
+		return nil, err
+	}
+	registry := seal.Keys{first}
 	signer := &ceremony.Signer{
 		Key: key, Reauthenticator: accept{}, Policy: accept{}, Events: accept{},
 		Clock: func() time.Time { return at }, TimeSource: "bench",

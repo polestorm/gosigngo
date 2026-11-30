@@ -261,11 +261,15 @@ func TestSignerFailures(t *testing.T) {
 	}
 }
 
-// chain buduje rejestr trzech kluczy: pierwszy jest korzeniem, każdy następny wprowadza poprzedni.
+// chain buduje rejestr trzech kluczy: pierwszy jest korzeniem i wprowadza sam siebie, każdy następny jest
+// wprowadzony przez poprzedni.
 func chain(t testing.TB) (Keys, KeyID) {
 	t.Helper()
 	k1, k2, k3 := testKey(1), testKey(2), testKey(3)
-	first := NewKey(public(k1), day(1))
+	first, err := Introduce(k1, NewKey(public(k1), day(1)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := Introduce(k1, NewKey(public(k2), day(10)))
 	if err != nil {
 		t.Fatal(err)
@@ -278,7 +282,7 @@ func chain(t testing.TB) (Keys, KeyID) {
 	return Keys{first, second, third}, first.ID
 }
 
-// REQ: SEAL-007 SEAL-006 SEAL-004
+// REQ: SEAL-007 SEAL-010 SEAL-006 SEAL-004
 func TestKeyChain(t *testing.T) {
 	keys, root := chain(t)
 	if err := keys.VerifyChain(root); err != nil {
@@ -289,6 +293,9 @@ func TestKeyChain(t *testing.T) {
 	}
 	if keys[1].Previous != keys[0].ID || len(keys[1].Introduction) != 64 {
 		t.Errorf("second key: %+v", keys[1])
+	}
+	if keys[0].Previous != root || len(keys[0].Introduction) != 64 {
+		t.Errorf("the root key is not introduced by itself: %+v", keys[0])
 	}
 	clone := func() Keys {
 		c := append(Keys(nil), keys...)
@@ -322,9 +329,20 @@ func TestKeyChain(t *testing.T) {
 			k[1].PublicKey, k[1].ID = public(intruder), KeyIDOf(public(intruder))
 			return k
 		}, CodeKeyChainBroken},
-		"previous changed":                     {func(k Keys) Keys { k[2].Previous = k[0].ID; return k }, CodeKeyChainBroken},
-		"duplicate":                            {func(k Keys) Keys { return append(k, k[1]) }, CodeKeyChainBroken},
-		"root has previous":                    {func(k Keys) Keys { k[0].Previous = k[1].ID; return k }, CodeKeyChainBroken},
+		"previous changed":                        {func(k Keys) Keys { k[2].Previous = k[0].ID; return k }, CodeKeyChainBroken},
+		"duplicate":                               {func(k Keys) Keys { return append(k, k[1]) }, CodeKeyChainBroken},
+		"root has previous":                       {func(k Keys) Keys { k[0].Previous = k[1].ID; return k }, CodeKeyChainBroken},
+		"root without introduction":               {func(k Keys) Keys { k[0].Previous, k[0].Introduction = "", nil; return k }, CodeKeyChainBroken},
+		"root names itself, no seal":              {func(k Keys) Keys { k[0].Introduction = nil; return k }, CodeKeyChainBroken},
+		"root introduction changed":               {func(k Keys) Keys { k[0].Introduction[5] ^= 1; return k }, CodeKeyChainBroken},
+		"root start of validity moved earlier":    {func(k Keys) Keys { k[0].NotBefore = day(0); return k }, CodeKeyChainBroken},
+		"root start of validity moved later":      {func(k Keys) Keys { k[0].NotBefore = day(2); return k }, CodeKeyChainBroken},
+		"root introduction is another key's seal": {func(k Keys) Keys { k[0].Introduction = k[1].Introduction; return k }, CodeKeyChainBroken},
+		"later key re-introduced by itself": {func(k Keys) Keys {
+			n, _ := Introduce(testKey(2), NewKey(public(testKey(2)), day(10)))
+			k[1] = n
+			return k
+		}, CodeKeyChainBroken},
 		"introduced after predecessor expired": {func(k Keys) Keys { k[0].NotAfter = day(9); return k }, CodeKeyChainBroken},
 		"introduced after predecessor revoked": {func(k Keys) Keys {
 			k[0].RevokedAt, k[0].RevocationReason = day(8), "compromised"
@@ -420,8 +438,11 @@ func TestParseRejectsOtherFormats(t *testing.T) {
 	keys, _ := chain(t)
 	good, _ := MarshalKeys(keys)
 	id, pub := string(keys[0].ID), `AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=`
-	entry := func(extra string) string {
-		return `{"format":"gosigngo-keys/v1","keys":[{"id":"` + id + `","public_key":"` + pub + `","not_before":"2026-01-01T12:00:00.000Z"` + extra + `}]}`
+	var entry func(extra string) string
+	intro := `,"previous":"` + id + `","introduction":"` + strings.Repeat("A", 86) + `=="`
+	bare := func(extra string) string { return strings.Replace(entry(extra), intro, "", 1) }
+	entry = func(extra string) string {
+		return `{"format":"gosigngo-keys/v1","keys":[{"id":"` + id + `","public_key":"` + pub + `","not_before":"2026-01-01T12:00:00.000Z"` + intro + extra + `}]}`
 	}
 	if _, err := ParseKeys([]byte(entry(""))); err != nil {
 		t.Fatalf("minimal entry: %v", err)
@@ -440,10 +461,11 @@ func TestParseRejectsOtherFormats(t *testing.T) {
 		"time lowercase":       entry(`,"not_after":"2026-01-01t12:00:00.000z"`),
 		"revoked, no reason":   entry(`,"revoked_at":"2026-01-01T12:00:00.000Z"`),
 		"reason, not revoked":  entry(`,"revocation_reason":"x"`),
-		"previous alone":       entry(`,"previous":"` + id + `"`),
-		"introduction alone":   entry(`,"introduction":"AAAA"`),
-		"short introduction":   entry(`,"previous":"` + id + `","introduction":"AAAA"`),
-		"empty previous":       entry(`,"previous":"","introduction":"` + strings.Repeat("A", 86) + `=="`),
+		"not introduced":       bare(""),
+		"previous alone":       bare(`,"previous":"` + id + `"`),
+		"introduction alone":   bare(`,"introduction":"` + strings.Repeat("A", 86) + `=="`),
+		"short introduction":   bare(`,"previous":"` + id + `","introduction":"AAAA"`),
+		"empty previous":       bare(`,"previous":"","introduction":"` + strings.Repeat("A", 86) + `=="`),
 		"public key not b64":   strings.Replace(entry(""), pub, "!!!", 1),
 		"public key too short": strings.Replace(entry(""), pub, "AAAA", 1),
 		"missing not_before":   `{"format":"gosigngo-keys/v1","keys":[{"id":"x","public_key":"` + pub + `"}]}`,
@@ -465,10 +487,14 @@ func TestParseRejectsOtherFormats(t *testing.T) {
 	if _, err := MarshalSeal(Seal{Algorithm: "\xff"}); code(err) != CodeInvalidFormat {
 		t.Errorf("MarshalSeal: %v", err)
 	}
-	bad := NewKey(public(testKey(1)), day(1))
+	bad, _ := Introduce(testKey(1), NewKey(public(testKey(1)), day(1)))
 	bad.RevokedAt, bad.RevocationReason = day(2), "\xff"
 	if _, err := MarshalKeys(Keys{bad}); code(err) != CodeInvalidFormat {
 		t.Errorf("MarshalKeys: %v", err)
+	}
+	// wpis bez wprowadzenia nie trafia do zapisanego rejestru
+	if _, err := MarshalKeys(Keys{NewKey(public(testKey(1)), day(1))}); code(err) != CodeInvalidFormat {
+		t.Errorf("MarshalKeys of an entry that is not introduced: %v", err)
 	}
 	if out, err := MarshalKeys(nil); err != nil || string(out) != `{"format":"gosigngo-keys/v1","keys":[]}` {
 		t.Errorf("empty registry: %s, %v", out, err)
@@ -479,7 +505,10 @@ func TestParseRejectsOtherFormats(t *testing.T) {
 // REQ: DET-002
 func TestTimesAreUTCMilliseconds(t *testing.T) {
 	warsaw := time.FixedZone("CET", 3600)
-	k := NewKey(public(testKey(1)), time.Date(2026, 3, 1, 13, 0, 0, 123456789, warsaw))
+	k, err := Introduce(testKey(1), NewKey(public(testKey(1)), time.Date(2026, 3, 1, 13, 0, 0, 123456789, warsaw)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	out, _ := MarshalKeys(Keys{k})
 	if !strings.Contains(string(out), `"not_before":"2026-03-01T12:00:00.123Z"`) {
 		t.Errorf("%s", out)

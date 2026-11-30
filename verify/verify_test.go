@@ -64,7 +64,10 @@ func sign(t testing.TB, key ed25519.PrivateKey, rec signature.Record, body []byt
 func baseline(t testing.TB) (Export, seal.KeyID) {
 	t.Helper()
 	k1, k2 := testKey(1), testKey(2)
-	first := seal.NewKey(pub(k1), day(1))
+	first, err := seal.Introduce(k1, seal.NewKey(pub(k1), day(1)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := seal.Introduce(k1, seal.NewKey(pub(k2), day(10)))
 	if err != nil {
 		t.Fatal(err)
@@ -201,12 +204,16 @@ func catalog() []scenario {
 			"valid valid key-unknown / chain-valid", KeysValid},
 		{"forged-key-added", "the attacker's key was added to the registry and everything re-signed with it",
 			func(t *testing.T, e *Export) {
-				e.Keys = append(e.Keys, seal.NewKey(pub(attacker), day(1)))
+				own, _ := seal.Introduce(attacker, seal.NewKey(pub(attacker), day(1)))
+				e.Keys = append(e.Keys, own)
 				a := sign(t, attacker, sop, sopBody, "acc-1", "author", "", day(5))
 				b := sign(t, attacker, sop, sopBody, "acc-2", "review", a.ID, day(6))
 				c := sign(t, attacker, sop, sopBody, "acc-3", "approval", b.ID, day(15))
 				e.Records[0].Signatures, e.Records[0].Head = []signature.Signature{a, b, c}, c.ID
 			},
+			"valid valid valid / chain-valid", KeysBroken},
+		{"root-validity-moved", "the start of validity of the first key was moved in the registry",
+			func(_ *testing.T, e *Export) { e.Keys[0].NotBefore = day(2) },
 			"valid valid valid / chain-valid", KeysBroken},
 		{"key-revoked-before", "the second key was revoked (compromised) before the time of the approval",
 			func(_ *testing.T, e *Export) {
@@ -322,8 +329,9 @@ func TestTamperCatalog(t *testing.T) {
 }
 
 // Bez identyfikatora ostatniego podpisu przy zapisie usunięcie podpisu z końca łańcucha nie jest wykrywalne
-// z samych podpisów, a bez klucza korzenia nie jest wykrywalna podmiana całego rejestru: test zapisuje te dwa
-// ograniczenia (ADR 0004, ADR 0005), żeby nie zniknęły po cichu.
+// z samych podpisów, bez klucza korzenia nie jest wykrywalna podmiana całego rejestru, a koniec ważności klucza
+// nie jest objęty żadną pieczęcią: test zapisuje te trzy ograniczenia (ADR 0004, ADR 0005), żeby nie zniknęły
+// po cichu.
 // REQ: VER-003
 func TestKnownLimits(t *testing.T) {
 	e, root := baseline(t)
@@ -333,7 +341,8 @@ func TestKnownLimits(t *testing.T) {
 	}
 	e, _ = baseline(t)
 	attacker := testKey(9)
-	e.Keys = seal.Keys{seal.NewKey(pub(attacker), day(1))}
+	own, _ := seal.Introduce(attacker, seal.NewKey(pub(attacker), day(1)))
+	e.Keys = seal.Keys{own}
 	s := sign(t, attacker, sop, sopBody, "acc-1", "author", "", day(5))
 	e.Records = []Input{{Record: sop, Content: sopBody, Signatures: []signature.Signature{s}, Head: s.ID}}
 	if rep := VerifyExport(e, ""); !rep.Valid || rep.Keys != KeysNotChecked {
@@ -342,26 +351,34 @@ func TestKnownLimits(t *testing.T) {
 	if rep := VerifyExport(e, seal.KeyIDOf(pub(testKey(1)))); rep.Valid || rep.Keys != KeysBroken {
 		t.Errorf("replaced registry with the root key known: %+v", rep.Keys)
 	}
+	// koniec ważności (tak samo wycofanie) zmienia się po wprowadzeniu klucza, więc nie obejmuje go pieczęć
+	// wprowadzająca: usunięcie go z rejestru przechodzi; chroni przed tym kopia rejestru poza bazą (CR-018)
+	e, root = baseline(t)
+	e.Keys[0].NotAfter = time.Time{}
+	if rep := VerifyExport(e, root); !rep.Valid || rep.Keys != KeysValid {
+		t.Errorf("end of validity removed from the root key entry: %+v", rep.Keys)
+	}
 }
 
 // TestEveryByteOfTheExport: zmiana jednego bitu w dowolnym bajcie zapisanego eksportu wzorcowego daje eksport,
-// którego nie da się odczytać, albo raport „nieważny”. Wyjątkiem są tylko pola wpisu klucza korzenia, których
-// żadna pieczęć nie obejmuje (początek i koniec ważności): chroni je kopia rejestru poza bazą (ADR 0004).
-// REQ: VER-004 SIG-003 SEAL-007
+// którego nie da się odczytać, albo raport „nieważny”. Wyjątkiem jest tylko koniec ważności wpisu klucza (we
+// wzorcu ma go korzeń), którego żadna pieczęć nie obejmuje, bo zmienia się po wprowadzeniu klucza: chroni go
+// kopia rejestru poza bazą (ADR 0004). Początek ważności korzenia obejmuje jego własna pieczęć (SEAL-010).
+// REQ: VER-004 SIG-003 SEAL-007 SEAL-010
 func TestEveryByteOfTheExport(t *testing.T) {
 	e, root := baseline(t)
 	stored, err := MarshalExport(e)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// zakresy niechronione: wartości not_before i not_after pierwszego klucza (korzenia)
+	// zakres niechroniony: wartość not_after pierwszego klucza (korzenia)
 	rootEntry := bytes.Index(stored, []byte(`{"id":"`+string(root)+`"`))
 	rootEnd := rootEntry + bytes.IndexByte(stored[rootEntry:], '}')
 	unprotected := func(i int) bool {
 		if i < rootEntry || i > rootEnd {
 			return false
 		}
-		for _, name := range []string{`"not_before":"`, `"not_after":"`} {
+		for _, name := range []string{`"not_after":"`} {
 			from := rootEntry + bytes.Index(stored[rootEntry:rootEnd], []byte(name)) + len(name)
 			if i >= from && i < from+len("2026-01-01T12:00:00.000Z") {
 				return true
@@ -400,7 +417,7 @@ func TestEveryByteOfTheExport(t *testing.T) {
 	if undetected > 0 {
 		t.Errorf("%d of %d changes not detected", undetected, tried)
 	}
-	t.Logf("%d bytes, %d single-bit changes; %d accepted changes inside the validity dates of the root key entry", len(stored), tried, skipped)
+	t.Logf("%d bytes, %d single-bit changes; %d accepted changes inside the end of validity of the root key entry", len(stored), tried, skipped)
 }
 
 // REQ: VER-005 VER-007 DET-001

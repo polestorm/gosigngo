@@ -42,11 +42,12 @@ func TestIndependentVerification(t *testing.T) {
 	}
 	dir := t.TempDir()
 	for name, c := range map[string]struct{ old, new, want string }{
-		"content":      {"Cleaning of line 2", "Cleaning of line 3", "NOT VALID: content of"},
-		"meaning":      {"Meaning: approval", "Meaning: seen", "NOT VALID: id of"},
-		"signer":       {`"signer":{"id":"acc-3"`, `"signer":{"id":"acc-1"`, "NOT VALID: id of"},
-		"record":       {`"record":{"id":"F-7","type":"form","version":"1"},"signatures"`, `"record":{"id":"F-8","type":"form","version":"1"},"signatures"`, "NOT VALID: record of"},
-		"key validity": {`"not_before":"2026-01-10T12:00:00.000Z"`, `"not_before":"2026-01-09T12:00:00.000Z"`, "is not introduced by its predecessor"},
+		"content":           {"Cleaning of line 2", "Cleaning of line 3", "NOT VALID: content of"},
+		"meaning":           {"Meaning: approval", "Meaning: seen", "NOT VALID: id of"},
+		"signer":            {`"signer":{"id":"acc-3"`, `"signer":{"id":"acc-1"`, "NOT VALID: id of"},
+		"record":            {`"record":{"id":"F-7","type":"form","version":"1"},"signatures"`, `"record":{"id":"F-8","type":"form","version":"1"},"signatures"`, "NOT VALID: record of"},
+		"root key validity": {`"not_before":"2026-01-01T12:00:00.000Z"`, `"not_before":"2026-01-02T12:00:00.000Z"`, "is not introduced by its predecessor"},
+		"key validity":      {`"not_before":"2026-01-10T12:00:00.000Z"`, `"not_before":"2026-01-09T12:00:00.000Z"`, "is not introduced by its predecessor"},
 	} {
 		changed := bytes.Replace(data, []byte(c.old), []byte(c.new), 1)
 		if bytes.Equal(changed, data) {

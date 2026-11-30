@@ -28,13 +28,15 @@ jest wydany.
 
 ## Co mierzy K3
 
-`TestTamperCatalog` (31 scenariuszy jako dane testu, każdy z opisem i oczekiwanym werdyktem, sprawdzany na
+`TestTamperCatalog` (32 scenariusze jako dane testu, każdy z opisem i oczekiwanym werdyktem, sprawdzany na
 strukturach i po przejściu przez zapisany eksport) oraz `TestEveryByteOfTheExport`: zmiana pojedynczego bitu
-w dowolnym bajcie eksportu wzorcowego (4105 bajtów, po trzy bity na bajt) daje plik nieczytelny albo raport
-„nieważny”. Jedyny wyjątek to daty ważności wpisu klucza korzenia, których nie obejmuje żadna pieczęć (ADR 0004,
-„Czego ten format nie chroni”); test wymienia ten zakres jawnie i liczy zmiany, które w nim przeszły.
+w dowolnym bajcie eksportu wzorcowego (4289 bajtów, po trzy bity na bajt) daje plik nieczytelny albo raport
+„nieważny”. Jedyny wyjątek to koniec ważności wpisu klucza (we wzorcu ma go korzeń), którego nie obejmuje żadna
+pieczęć (ADR 0004, „Czego ten format nie chroni”); test wymienia ten zakres jawnie i liczy zmiany, które w nim
+przeszły. Początek ważności korzenia chroni jego własna pieczęć (ADR 0004 pkt 5).
 
 ## Znane ograniczenia (test `TestKnownLimits`)
 
 - podpis usunięty z końca łańcucha jest niewykrywalny, gdy wywołujący nie przechowuje `head` (CR-017);
 - rejestr podmieniony w całości jest niewykrywalny bez klucza korzenia (CR-018).
+- koniec ważności i wycofanie klucza usunięte z rejestru są niewykrywalne bez kopii rejestru poza bazą (CR-018).

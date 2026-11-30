@@ -22,14 +22,16 @@ i manifesty kopii (`gobackupgo`), ADR 0002.
    podmiana klucza pod starym identyfikatorem jest wykrywalna bez żadnych dodatkowych danych (SEAL-003).
 3. **Pieczęć w JSON**: `{"alg":"ed25519","key":"<identyfikator>","value":"<base64>"}` w postaci kanonicznej.
 4. **Rejestr kluczy w JSON**: `{"format":"gosigngo-keys/v1","keys":[…]}`; wpis ma `id`, `public_key` (base64),
-   `not_before`, opcjonalnie `not_after`, parę `revoked_at` i `revocation_reason`, parę `previous`
-   i `introduction`. Nieznana składowa jest błędem. Czasy: RFC 3339, UTC, zawsze trzy cyfry ułamka sekundy
+   `not_before`, `previous` i `introduction`, opcjonalnie `not_after` oraz parę `revoked_at`
+   i `revocation_reason`. Nieznana składowa jest błędem. Czasy: RFC 3339, UTC, zawsze trzy cyfry ułamka sekundy
    (`2026-01-01T12:00:00.000Z`).
-5. **Łańcuch kluczy**: każdy klucz poza pierwszym jest wprowadzony pieczęcią poprzednika (zastosowanie
+5. **Łańcuch kluczy**: każdy klucz jest wprowadzony pieczęcią poprzednika (zastosowanie
    `gosigngo.key.v1`) nad postacią kanoniczną `{"id","not_before","previous","public_key"}` nowego klucza;
-   poprzednik musi być ważny i niewycofany w chwili `not_before` nowego. Identyfikator pierwszego klucza (korzenia)
-   wywołujący trzyma poza bazą (CR-018). `VerifyChain` wykrywa klucz dopisany, usunięty, podmieniony i przesunięty
-   początek ważności (SEAL-007).
+   poprzednik musi być ważny i niewycofany w chwili `not_before` nowego. **Pierwszy klucz (korzeń) wprowadza sam
+   siebie**: jego `previous` to jego własny identyfikator, a pieczęć składa on sam (decyzja właściciela
+   z 2026-11-30, pytanie 9; SEAL-010); żaden inny klucz nie może wprowadzać sam siebie, a zapisany rejestr nie ma
+   wpisu bez wprowadzenia. Identyfikator korzenia wywołujący trzyma poza bazą (CR-018). `VerifyChain` wykrywa
+   klucz dopisany, usunięty, podmieniony i przesunięty początek ważności, także korzenia (SEAL-007).
 6. **Ocena pieczęci w czasie**: pieczęć jest sprawdzana na czas, który podaje opieczętowana treść: klucz musi być
    wtedy w okresie ważności i nie może być wycofany (`revoked_at` ≤ czas pieczęci to odrzucenie). Pieczęć
    z okresu ważności pozostaje poprawna po jego końcu i po późniejszym wycofaniu (SEAL-005, SEAL-006).
@@ -40,6 +42,8 @@ i manifesty kopii (`gobackupgo`), ADR 0002.
 
 - Koniec ważności i wycofanie nie są objęte pieczęcią wprowadzającą (zmieniają się po wprowadzeniu klucza). Kto
   może pisać do rejestru, może usunąć wycofanie; chroni przed tym kopia rejestru poza bazą (CR-018), nie format.
+- Samopieczęć korzenia chroni początek jego ważności przed każdym, kto nie ma klucza prywatnego korzenia. Nie
+  mówi, że korzeń jest właściwy: to wie tylko ten, kto zna jego identyfikator spoza bazy.
 - Czas pieczęci pochodzi z opieczętowanej treści. Kto ukradł klucz prywatny, może złożyć pieczęć z czasem sprzed
   wycofania; dlatego przy kompromitacji `revoked_at` ustawia się na chwilę kompromitacji, nie jej wykrycia, a
   podpisy z okresu wątpliwego ocenia człowiek. Zewnętrzny znacznik czasu (pytanie 2) usunąłby tę lukę.

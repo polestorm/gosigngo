@@ -12,9 +12,10 @@
 //
 // Keys are identified by the SHA-256 of the public key ([KeyIDOf]), so an identifier cannot be given to another
 // key. A registry entry ([Key]) has a period of validity and may be revoked; a seal is judged against the state
-// of its key at the time the seal claims ([Verify]). Each key after the first is introduced by a seal of the key
-// before it ([Introduce], [Keys.VerifyChain]), so a key slipped into the registry is detected from the first key
-// of the installation, whose identifier the caller keeps outside the database.
+// of its key at the time the seal claims ([Verify]). Each key is introduced by a seal of the key before it and the
+// first key of the installation by its own seal ([Introduce], [Keys.VerifyChain]), so a key slipped into the
+// registry, or a changed start of validity, is detected from the first key, whose identifier the caller keeps
+// outside the database.
 //
 // The package reads no files, opens no connections and has no dependencies outside the Go standard library.
 package seal

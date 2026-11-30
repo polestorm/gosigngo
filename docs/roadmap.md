@@ -78,10 +78,11 @@ podpisu; czas pieczęci pochodzi z opieczętowanej treści.
 - pakiet `verify`: `Record` (werdykt każdego podpisu i łańcucha), `Export` z `MarshalExport` i ścisłym
   `ParseExport`, `VerifyExport` (także łańcuch kluczy od korzenia), `Report.JSON` (kanoniczny, powtarzalny);
 - polecenie `cmd/gosign-verify`: sprawdza eksport bez aplikacji i bez sieci, kody wyjścia 0, 1, 2;
-- K3: `TestTamperCatalog` (31 scenariuszy z opisem i oczekiwanym werdyktem, na strukturach i po przejściu przez
-  zapisany eksport: wszystkie wykryte) oraz `TestEveryByteOfTheExport` (12 315 zmian pojedynczego bitu w eksporcie
-  wzorcowym: wszystkie wykryte poza datami ważności wpisu klucza korzenia, które nie są objęte żadną pieczęcią);
-- `TestKnownLimits`: dwa ograniczenia zapisane testem (koniec łańcucha bez `head`, rejestr bez klucza korzenia);
+- K3: `TestTamperCatalog` (32 scenariusze z opisem i oczekiwanym werdyktem, na strukturach i po przejściu przez
+  zapisany eksport: wszystkie wykryte) oraz `TestEveryByteOfTheExport` (12 867 zmian pojedynczego bitu w eksporcie
+  wzorcowym: wszystkie wykryte poza końcem ważności wpisu klucza korzenia, którego nie obejmuje żadna pieczęć);
+- `TestKnownLimits`: trzy ograniczenia zapisane testem (koniec łańcucha bez `head`, rejestr bez klucza korzenia, koniec
+  ważności klucza poza pieczęcią);
 - `FuzzVerify`; wzorce `testdata/golden/export-v1.json`, `report-valid-v1.json`, `report-invalid-v1.json`;
 - ADR 0007 (przyjęty roboczo); przyjęte wymagania VER-001–007 i SAFE-006.
 
