@@ -17,3 +17,5 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
   `gosigngo-seal-v1`, rejestr kluczy `gosigngo-keys/v1` (ADR 0004), podpis `gosigngo-signature/v1` (ADR 0005); oba
   ADR przyjęte roboczo, formaty niewydane. Nowe publiczne API: `api/seal.txt`, `api/signature.txt`. Przyjęte
   wymagania: SEAL-001–009, SIG-001–012. CR-017 rozszerzony o przechowywanie identyfikatora ostatniego podpisu.
+- 2026-11-30, zachowanie: etap 3, pakiet `ceremony` (ADR 0006, przyjęty roboczo). Nowe publiczne API:
+  `api/ceremony.txt`. Przyjęte wymagania: CER-001–010, SAFE-002–005.

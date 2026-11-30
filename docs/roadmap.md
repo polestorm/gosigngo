@@ -7,7 +7,7 @@ Szacunki z 2026-11-30, w godzinach pracy z asystentem; przyjęte razem z ADR 000
 | 0 | infrastruktura: `tools/fetch` (wektory RFC 8785, RFC 8032), test pokrycia wymagań i przepisów (`requirements/`, `docs/caller-responsibilities.md`), szkielet fuzzingu, `tools/compare` (Node.js jako odniesienie zapisu liczb), wzorzec API | 3–5 h | zrobiony 2026-11-30 |
 | 1 | `jcs`: parser I-JSON z limitami, sortowanie po UTF-16, zapis liczb według ECMA-262, skrót | 6–10 h | zrobiony 2026-11-30 (commit `a066241`, pomiar K2 w `docs/results/`) |
 | 2 | `seal` i `signature`: format, pieczęć, rejestr kluczy, obrót i wycofanie, łańcuch podpisów wersji, wzorce bajtów | 6–9 h | zrobiony 2026-11-30; format (ADR 0004, 0005) czeka na potwierdzenie właściciela |
-| 3 | `ceremony`: interfejsy `Reauthenticator` i polityki, sesja, zdarzenia, tryby §11.200 | 4–6 h | — |
+| 3 | `ceremony`: interfejsy `Reauthenticator` i polityki, sesja, zdarzenia, tryby §11.200 | 4–6 h | zrobiony 2026-11-30; ADR 0006 czeka na potwierdzenie właściciela |
 | 4 | `verify`, raport, `cmd/gosign-verify`, katalog ingerencji (K3) | 5–8 h | — |
 | 5 | `manifest`: dane i HTML do wydruku | 2–3 h | — |
 | 6 | utwardzanie i odbiór: fuzzing, wydajność, pakiet dowodów, próba u odbiorcy | 4–6 h | — |
@@ -62,9 +62,19 @@ Ograniczenia zapisane w ADR: wycofanie i koniec ważności klucza nie są objęt
 poza bazą); podpis usunięty z końca łańcucha wykrywa tylko wywołujący, który przechowuje identyfikator ostatniego
 podpisu; czas pieczęci pochodzi z opieczętowanej treści.
 
-## Następny krok: etap 3 (`ceremony`)
+## Etap 3: co powstało (2026-11-30)
 
-Przegląd szkiców `requirements/ceremony.md` z tekstem §11.200 i §11.300, potem testy (każda ścieżka odmowy ze stałym
-kodem i zdarzeniem, `TestSecretsNeverLeak`), potem kod: interfejsy `Reauthenticator`, polityki, zegara i haka
-zdarzeń, `ceremony.Sign` składające `signature.New`. Przed etapem 3 właściciel potwierdza ADR 0004 i 0005, bo
-`ceremony` i `verify` budują na tych formatach.
+- pakiet `ceremony`: `Signer.Sign` (żądanie i sesja, ponowne uwierzytelnienie, polityka, skrót treści, podpis
+  i pieczęć, zdarzenie), interfejsy `Reauthenticator`, `Policy`, `EventSink`, typ `Secret`, tryb serii przez
+  `Signer.Series`;
+- testy: każda ścieżka odmowy ze stałym kodem, jednym zdarzeniem i bez podpisu; tryb domyślny i tryb serii;
+  hak zdarzeń odrzucający zdarzenie; `TestSecretsNeverLeak` (żądanie, podpis, zdarzenia i błędy wypisane dziesięcioma
+  czasownikami formatowania i jako JSON nie zawierają hasła ani kodu, także gdy realizacja uwierzytelnienia wkłada
+  je do swojego błędu);
+- ADR 0006 (przyjęty roboczo); przyjęte wymagania CER-001–010 i SAFE-002–005; 9 nowych kodów błędów.
+
+## Następny krok: etap 4 (`verify`, `cmd/gosign-verify`, katalog ingerencji)
+
+Przegląd szkiców `requirements/verify.md`, format eksportu (podpisy, treści, rejestr kluczy) w ADR, katalog
+ingerencji `TestTamperCatalog` jako dane testu z opisem każdego scenariusza (K3), `FuzzVerify`, potem kod.
+Przed etapem 4 właściciel potwierdza ADR 0004, 0005 i 0006.

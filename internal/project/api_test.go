@@ -22,11 +22,11 @@ const modulePath = "github.com/polestorm/gosigngo"
 
 // publicPackages to pakiety biblioteki z publicznym API; każdy ma wzorzec api/<pakiet>.txt. Nowy pakiet dopisuje
 // się tutaj. API jcs i seal stabilizujemy najwcześniej (ADR 0002).
-var publicPackages = []string{"jcs", "seal", "signature"}
+var publicPackages = []string{"jcs", "seal", "signature", "ceremony"}
 
 // libraryPackages to wszystkie pakiety biblioteki (bez narzędzi testów i bez cmd/): ich importy pilnuje
 // TestNoIOImports.
-var libraryPackages = []string{"jcs", "seal", "signature", "internal/cjson"}
+var libraryPackages = []string{"jcs", "seal", "signature", "ceremony", "internal/cjson"}
 
 // moduleImports mówi, które pakiety modułu wolno importować każdemu pakietowi biblioteki: zależności idą tylko
 // w dół (docs/design.md), a jcs i seal nie znają reszty (ADR 0002).
@@ -35,6 +35,7 @@ var moduleImports = map[string][]string{
 	"internal/cjson": {"jcs"},
 	"seal":           {"internal/cjson"},
 	"signature":      {"jcs", "seal", "internal/cjson"},
+	"ceremony":       {"jcs", "signature"},
 }
 
 // allowedImports to pakiety biblioteki standardowej, które wolno importować kodowi biblioteki: żaden nie daje

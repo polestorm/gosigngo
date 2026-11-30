@@ -12,7 +12,8 @@
 | ingerencje | `TestTamperCatalog` | K3 |
 | wymagania | `TestRequirementsCovered`, `TestAPISnapshot` | K4 |
 | odporność | `FuzzCanonicalize`, `FuzzVerify` | K5 (na Synology, według reguł rodziny) |
-| sekrety | `TestSecretsNeverLeak`, `TestNoIOImports` | K6 |
+| sekrety | `TestSecretsNeverLeak` (`ceremony`), `TestNoIOImports` | K6 |
+| ceremonia | `ceremony/ceremony_test.go` | każda odmowa: stały kod, jedno zdarzenie, brak podpisu; tryb domyślny i tryb serii §11.200 |
 | wzorce bajtów | `testdata/golden/` | format danych jest kontraktem (K8) |
 | wydajność | `tools/bench` | K7 |
 

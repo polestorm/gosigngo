@@ -1,9 +1,10 @@
 # Wymagania: ceremonia podpisu (`ceremony`)
 
-Status: szkic
+Status: przyjęte
 
-Do przeglądu z tekstem §11.200 i §11.300 na początku etapu 3. Realizacją ponownego uwierzytelnienia jest np.
-`goauthgo`; `gosigngo` jej nie importuje.
+Przyjęte w etapie 3 (2026-11-30) po przeglądzie z tekstem §11.200 i §11.300 (eCFR); decyzje: ADR 0006 (przyjęty
+roboczo, do potwierdzenia przez właściciela). Realizacją ponownego uwierzytelnienia jest np. `goauthgo`; `gosigngo`
+jej nie importuje.
 
 | Id | Wymaganie |
 |---|---|

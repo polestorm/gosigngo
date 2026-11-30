@@ -10,10 +10,10 @@ Każde wymaganie ma identyfikator `PREFIKS-nnn`. Testy odwołują się do nich p
 | `JCS` | `jcs.md` | RFC 8785, I-JSON, limity, skrót | 1 | przyjęte |
 | `SEAL` | `seal.md` | pieczęć, rejestr kluczy, obrót, wycofanie | 2 | przyjęte |
 | `SIG` | `signature.md` | struktura, łańcuch, format danych | 2 | przyjęte |
-| `CER` | `ceremony.md` | ponowne uwierzytelnienie, polityka, zdarzenia | 3 | szkic |
+| `CER` | `ceremony.md` | ponowne uwierzytelnienie, polityka, zdarzenia | 3 | przyjęte |
 | `VER` | `verify.md` | weryfikacja, raport, polecenie | 4 | szkic |
 | `MAN` | `manifest.md` | manifestacja §11.50 | 5 | szkic |
-| `SAFE` | `safety.md` | sekrety, czas stały, brak wejścia-wyjścia, dane prywatne | 0–4 | częściowo przyjęte |
+| `SAFE` | `safety.md` | sekrety, czas stały, brak wejścia-wyjścia, dane prywatne | 0–4 | przyjęte poza SAFE-006 |
 | `DET` | `determinism.md` | powtarzalność, wzorce bajtów, wydajność | 1–6 | szkic |
 
 ## Szkic a wymaganie przyjęte

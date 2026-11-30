@@ -1,0 +1,165 @@
+package github.com/polestorm/gosigngo/ceremony
+
+const (
+	AllComponents Components = iota
+
+	OneComponent
+)
+
+const (
+	CodeNotConfigured Code = "not-configured"
+
+	CodeInvalidRequest Code = "invalid-request"
+
+	CodeSessionMismatch Code = "session-mismatch"
+
+	CodeUnknownMeaning Code = "unknown-meaning"
+
+	CodeAuthenticationFailed Code = "authentication-failed"
+
+	CodePolicyDenied Code = "policy-denied"
+
+	CodeInvalidContent Code = "invalid-content"
+
+	CodeSigningFailed Code = "signing-failed"
+
+	CodeEventFailed Code = "event-failed"
+)
+
+const OutcomeSigned Code = "signed"
+
+type Attempt struct {
+	Session Session
+
+	Signer signature.Signer
+
+	Meaning signature.Meaning
+
+	Record signature.Record
+}
+
+type Authentication struct {
+	AccountID string
+
+	Name string
+
+	Method string
+}
+
+type Code string
+
+type Components int
+
+type Credentials struct {
+	Password Secret
+
+	Code Secret
+}
+
+type Error struct {
+	Code Code
+
+	Message string
+
+	Err error
+}
+
+type Event struct {
+	Outcome Code
+
+	Time time.Time
+
+	AccountID string
+
+	SessionID string
+
+	Record signature.Record
+
+	MeaningCode string
+
+	Required Components
+
+	Method string
+
+	SignatureID string
+}
+
+type EventSink interface {
+	SignatureAttempt(ctx context.Context, event Event) error
+}
+
+type Policy interface {
+	MaySign(ctx context.Context, attempt Attempt) error
+}
+
+type Reauthenticator interface {
+	Reauthenticate(ctx context.Context, session Session, credentials Credentials, required Components) (Authentication, error)
+}
+
+type Request struct {
+	Session Session
+
+	AccountID string
+
+	Credentials Credentials
+
+	MeaningCode string
+
+	Record signature.Record
+
+	ContentRule string
+
+	Content []byte
+
+	Previous string
+}
+
+type Secret struct {
+	// contains filtered or unexported fields
+}
+
+type Session struct {
+	ID string
+
+	AccountID string
+}
+
+type Signer struct {
+	Key crypto.Signer
+
+	Reauthenticator Reauthenticator
+
+	Policy Policy
+
+	Events EventSink
+
+	Clock func() time.Time
+
+	TimeSource string
+
+	Meanings []signature.Meaning
+
+	Series func(ctx context.Context, session Session) bool
+
+	DigestAlgorithm jcs.Algorithm
+}
+
+func NewSecret(value string) Secret
+
+func (c Components) String() string
+
+func (e *Error) Error() string
+
+func (e *Error) Unwrap() error
+
+func (Secret) GoString() string
+
+func (s Secret) IsEmpty() bool
+
+func (Secret) MarshalText() ([]byte, error)
+
+func (s Secret) Reveal() string
+
+func (Secret) String() string
+
+func (s *Signer) Sign(ctx context.Context, req Request) (signature.Signature, error)

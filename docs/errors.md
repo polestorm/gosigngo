@@ -59,3 +59,22 @@ change of any sealed field after signing is reported by the seal: `*seal.Error` 
 | `content-mismatch` | `signature.CodeContentMismatch` | the digest of the content differs from the digest the signature carries: the record was changed after signing |
 | `record-mismatch` | `signature.CodeRecordMismatch` | the signature belongs to another record or another version: it was copied or moved |
 | `chain-broken` | `signature.CodeChainBroken` | the signatures of a record version do not form one chain in the given order: one was removed, replaced, inserted or reordered |
+
+## Package `ceremony`
+
+Errors are `*ceremony.Error` with `Code`, `Message` and the underlying error. `Error()` never includes the text of
+the underlying error, because it may come from the application's own authentication code; use `errors.Unwrap` when
+that text is wanted. A failed attempt is reported to the event sink with the same code as its outcome; a successful
+one has the outcome `signed`.
+
+| Code | Constant | Meaning |
+|---|---|---|
+| `not-configured` | `ceremony.CodeNotConfigured` | the `Signer` lacks a key, reauthenticator, policy, event sink, clock, time source or meanings; no event is reported |
+| `invalid-request` | `ceremony.CodeInvalidRequest` | the request lacks the session, the account, the record or the content rule |
+| `session-mismatch` | `ceremony.CodeSessionMismatch` | the person in the request, the owner of the session and the person the re-authentication confirmed are not the same |
+| `unknown-meaning` | `ceremony.CodeUnknownMeaning` | the meaning is not in the closed list of the `Signer` |
+| `authentication-failed` | `ceremony.CodeAuthenticationFailed` | the re-authentication failed |
+| `policy-denied` | `ceremony.CodePolicyDenied` | the policy of the application does not allow this person to sign this |
+| `invalid-content` | `ceremony.CodeInvalidContent` | the content of the record version is not JSON that can be canonicalized (the `jcs` error is the underlying error) |
+| `signing-failed` | `ceremony.CodeSigningFailed` | the signature could not be built or sealed (the `signature` or `seal` error is the underlying error) |
+| `event-failed` | `ceremony.CodeEventFailed` | the event sink did not accept the event of a successful signature, so the signature was discarded |
