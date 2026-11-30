@@ -90,8 +90,14 @@ database.
 6. For all signatures of the record version, in order: the first has an empty `previous`, each next one names the
    `id` of its predecessor, and the last is the one the application recorded as the latest.
 
-The test `TestNewAndVerify` in [signature/signature_test.go](../signature/signature_test.go) performs steps 1, 2 and
-4 without using the functions of the package.
+These steps are executed, without any code of `gosigngo`, by the script
+[tools/compare/verify.js](../tools/compare/verify.js) (Node.js: its own canonicalization, SHA-2 and Ed25519 from the
+Node.js standard library). The test `TestIndependentVerification` runs it on the golden export of this repository
+and on tampered copies:
+
+```sh
+node tools/compare/verify.js testdata/golden/export-v1.json <identifier of the first key in the export>
+```
 
 ## Export
 

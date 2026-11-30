@@ -17,6 +17,7 @@
 | wzorce bajtów | `testdata/golden/` | format danych jest kontraktem (K8) |
 | wydajność | `tools/bench` | K7 |
 | dowody | `tools/evidence` | K9: przepisy i wymagania → testy → wynik przebiegu |
+| weryfikacja niezależna | `tools/compare/verify.js`, `TestIndependentVerification` | K8: wzorzec eksportu sprawdzony w Node.js bez kodu gosigngo, według kroków z `docs/formats.md` |
 
 ## Pomiary
 

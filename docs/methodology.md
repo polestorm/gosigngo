@@ -103,3 +103,16 @@ the requirement it covers is reported as not passed.
 go -C tools/fetch run . -root ../..
 go -C tools/evidence run . -root ../.. -out ../../docs/results/evidence.md
 ```
+
+## Independent verification of the data formats (criterion K8)
+
+A signature must be verifiable without the application and without this library. `tools/compare/verify.js`
+implements the steps of [formats.md](formats.md#checking-a-signature-by-hand) in Node.js with no packages: its own
+RFC 8785 canonicalization (sorted members, `JSON.stringify` for primitives), SHA-2 and Ed25519 from the Node.js
+standard library. `TestIndependentVerification` in `tools/compare` runs it on `testdata/golden/export-v1.json`
+(expected: all 4 signatures, both chains and both keys valid) and on five tampered copies (expected: each
+rejected with the step that failed).
+
+```sh
+go -C tools/compare test -run TestIndependentVerification -v .
+```

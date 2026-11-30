@@ -19,6 +19,7 @@ criteria:
 | One signature with seal | 0.061 ms (threshold 1 ms) ³ | [bench-2026-11-30.tsv](docs/results/bench-2026-11-30.tsv) |
 | Verifying 10 000 signatures | 385 ms (threshold 1 s) ³ | same |
 | Canonicalizing 1 MiB of JSON | 5.3 ms (threshold 20 ms) ³ | same |
+| Verifiable without this library | the golden export verifies in a 90-line Node.js script that uses no code of `gosigngo`; five tampered copies do not | [verify.js](tools/compare/verify.js) |
 | Regulation points traced to tests | 27 points, 75 requirements, 86 tests passed ⁴ | [evidence-2026-11-30.md](docs/results/evidence-2026-11-30.md) |
 
 ¹ Input generated from a fixed seed; method in [methodology.md](docs/methodology.md#number-serialization-against-ecmascript-criterion-k2).
