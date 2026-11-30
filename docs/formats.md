@@ -133,3 +133,18 @@ the export.
 
 The verdicts are listed in [errors.md](errors.md#package-verify). The report has no date and nothing about the
 machine: the same export and root key give the same bytes.
+
+## What is standard and what is not
+
+The building blocks are standards; the envelope around them is this project's own.
+
+| Part | Standard | Note |
+|---|---|---|
+| Canonical JSON | RFC 8785 | stricter by default: numbers a double cannot hold exactly are rejected |
+| Digest, signature | SHA-256 (FIPS 180-4), Ed25519 (RFC 8032) | no deviation |
+| Times, binary values | RFC 3339, base64 (RFC 4648) | times narrowed to UTC with milliseconds |
+| Seal envelope | own | the standard counterpart is JWS (RFC 7515); considered and not adopted |
+| Key identifier | own (SHA-256 of the public key) | the counterpart is the JWK thumbprint (RFC 7638) |
+| Key registry and chain of keys | own | the counterpart is X.509 certificates with revocation lists |
+| Signature fields, chain of signatures, export, report, verdicts | own | no standard known to us covers them |
+| External timestamp | none yet | RFC 3161, planned as an option the application turns on |

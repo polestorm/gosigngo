@@ -48,6 +48,16 @@ i manifesty kopii (`gobackupgo`), ADR 0002.
   wycofania; dlatego przy kompromitacji `revoked_at` ustawia się na chwilę kompromitacji, nie jej wykrycia, a
   podpisy z okresu wątpliwego ocenia człowiek. Zewnętrzny znacznik czasu (pytanie 2) usunąłby tę lukę.
 
+## Rozważone i odrzucone: JWS
+
+Koperta JWS (RFC 7515, Ed25519 według RFC 8037, identyfikator klucza według RFC 7638) dałaby sprawdzenie pieczęci
+gotową biblioteką JOSE i rozpoznawalną nazwę. Nie obejmuje jednak ważności i wycofania kluczy, łańcucha kluczy,
+pól podpisu, łańcucha podpisów ani eksportu, więc standardowa stałaby się jedna warstwa z pięciu, a sprawdzający
+nadal potrzebowałby RFC 8785. W zamian dochodzi walidacja nagłówka (znane pułapki: `alg: none`, podmiana
+algorytmu, klucz w nagłówku) i etykieta zastosowania (`typ`), której gotowe biblioteki same nie sprawdzają.
+**Decyzja właściciela z 2026-11-30: zostajemy przy własnej kopercie.** Wróci, gdy podpis kwalifikowany osoby
+(JAdES jest zbudowany na JWS) stanie się planem; ADR 0009 odkłada go na po v1.
+
 ## Konsekwencje
 
 + pieczęć sprawdzi dowolna implementacja Ed25519 po złożeniu wiadomości według pkt 1;

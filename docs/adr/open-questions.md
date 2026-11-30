@@ -4,16 +4,16 @@
    `goauditgo` (punkty kontrolne ścieżki audytu, ADR 0018 w QMS) i `gobackupgo` (manifest kopii). Rekomendacja: oba
    pakiety publiczne tutaj (`gosigngo/jcs`, `gosigngo/seal`), importowane przez rodzinę; wydzielenie do osobnego modułu,
    gdy pojawi się odbiorca spoza tematu podpisów.
-2. **Źródło czasu.** Czas podpisu z zegara serwera (NTP sprawdzany przez wywołującego), czy dodatkowo znacznik czasu
+2. ~~**Źródło czasu.**~~ Rozstrzygnięte 2026-11-30: ADR 0008 (zegar wywołującego; znacznik RFC 3161 jako opcja włączana przez wywołującego). Czas podpisu z zegara serwera (NTP sprawdzany przez wywołującego), czy dodatkowo znacznik czasu
    RFC 3161 z zewnętrznego TSA dla podpisów o dużej wadze? Rekomendacja: v1 zegar serwera z polem „źródło czasu”;
    TSA jako opcja po v1, przez interfejs (ten sam klient TSA co w `gopadesgo`).
-3. **Podpis kwalifikowany i biometryczny.** Czy przewidujemy w strukturze sposób uwierzytelnienia „certyfikat
+3. ~~**Podpis kwalifikowany i biometryczny.**~~ Rozstrzygnięte 2026-11-30: ADR 0009 (otwarty kod sposobu, realizacja po v1). Czy przewidujemy w strukturze sposób uwierzytelnienia „certyfikat
    kwalifikowany” (podpis osoby jej kluczem, np. kartą) obok hasła? Rekomendacja: pole sposobu uwierzytelnienia jest
    otwarte (kod + opis), realizacja po v1.
-4. **Podpisy grupowe.** Zatwierdzenie wielu zapisów jednym uwierzytelnieniem (np. przegląd 30 wyników) — każdy zapis
+4. ~~**Podpisy grupowe.**~~ Rozstrzygnięte 2026-11-30: ADR 0010 (nie w v1; tryb serii). Zatwierdzenie wielu zapisów jednym uwierzytelnieniem (np. przegląd 30 wyników) — każdy zapis
    dostaje osobny podpis z tym samym zdarzeniem uwierzytelnienia. Czy przepisy i odbiorca to dopuszczają? Rekomendacja:
    tak, jawnie oznaczone w podpisie (identyfikator ceremonii), opcja domyślnie wyłączona.
-5. **Wycofanie podpisu.** Part 11 nie przewiduje „cofnięcia” podpisu; zapis zmienia się przez nową wersję. Czy
+5. ~~**Wycofanie podpisu.**~~ Rozstrzygnięte 2026-11-30: ADR 0011 (zwykły podpis o znaczeniu wywołującego). Part 11 nie przewiduje „cofnięcia” podpisu; zapis zmienia się przez nową wersję. Czy
    biblioteka ma osobny rodzaj wpisu „unieważnienie” (z powodem i podpisem unieważniającego), czy to sprawa obiegu
    wywołującego? Rekomendacja: wpis unieważnienia jako podpis o znaczeniu podanym przez wywołującego, w tym samym łańcuchu.
 6. ~~**Liczby, których `float64` nie odda dokładnie.**~~ Rozstrzygnięte 2026-11-30: ADR 0003 (tryb ścisły domyślny). RFC 8785 zapisuje wartość `float64` odczytaną z wejścia, więc
@@ -31,13 +31,7 @@
 
 ## Stan po etapach 1–5 (2026-11-30)
 
-Pytania 2–5 nie mają decyzji właściciela; kod poszedł za rekomendacjami tam, gdzie musiał coś przyjąć:
-
-- pytanie 2 (źródło czasu): podpis ma pole `time_source`, czas podaje zegar wywołującego; znacznika TSA nie ma;
-- pytanie 3 (podpis kwalifikowany): `authentication` jest otwartym kodem, nic więcej;
-- pytanie 4 (podpisy grupowe): nie zrobione; każdy podpis to osobna ceremonia;
-- pytanie 5 (wycofanie podpisu): bez osobnego rodzaju wpisu; unieważnienie da się wyrazić zwykłym podpisem
-  o znaczeniu z listy wywołującego w tym samym łańcuchu.
+Pytania 2–5 rozstrzygnął właściciel 2026-11-30 (ADR 0008–0011); kod był już z nimi zgodny.
 
 Nowe pytania:
 

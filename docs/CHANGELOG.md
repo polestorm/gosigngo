@@ -34,3 +34,5 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
   odtworzone. Zachowanie: `VerifyChain` odrzuca korzeń bez samopieczęci i każdy inny klucz, który wprowadza sam
   siebie; `MarshalKeys` i `ParseKeys` odrzucają wpis bez wprowadzenia. API bez zmian. Nowe wymaganie: SEAL-010
   (razem 76). Katalog ingerencji: 32 scenariusze.
+- 2026-11-30, dokumentacja: ADR 0008–0011 rozstrzygają pytania 2–5 (źródło czasu ze znacznikiem RFC 3161 jako
+  opcją, sposoby uwierzytelnienia, bez podpisów grupowych w v1, wycofanie podpisu zwykłym podpisem). Bez zmian w kodzie.
