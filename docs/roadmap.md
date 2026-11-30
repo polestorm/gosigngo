@@ -6,7 +6,7 @@ Szacunki z 2026-11-30, w godzinach pracy z asystentem; przyjęte razem z ADR 000
 |---|---|---|---|
 | 0 | infrastruktura: `tools/fetch` (wektory RFC 8785, RFC 8032), test pokrycia wymagań i przepisów (`requirements/`, `docs/caller-responsibilities.md`), szkielet fuzzingu, `tools/compare` (Node.js jako odniesienie zapisu liczb), wzorzec API | 3–5 h | zrobiony 2026-11-30 |
 | 1 | `jcs`: parser I-JSON z limitami, sortowanie po UTF-16, zapis liczb według ECMA-262, skrót | 6–10 h | zrobiony 2026-11-30 (commit `a066241`, pomiar K2 w `docs/results/`) |
-| 2 | `seal` i `signature`: format, pieczęć, rejestr kluczy, obrót i wycofanie, łańcuch podpisów wersji, wzorce bajtów | 6–9 h | — |
+| 2 | `seal` i `signature`: format, pieczęć, rejestr kluczy, obrót i wycofanie, łańcuch podpisów wersji, wzorce bajtów | 6–9 h | zrobiony 2026-11-30; format (ADR 0004, 0005) czeka na potwierdzenie właściciela |
 | 3 | `ceremony`: interfejsy `Reauthenticator` i polityki, sesja, zdarzenia, tryby §11.200 | 4–6 h | — |
 | 4 | `verify`, raport, `cmd/gosign-verify`, katalog ingerencji (K3) | 5–8 h | — |
 | 5 | `manifest`: dane i HTML do wydruku | 2–3 h | — |
@@ -44,9 +44,27 @@ pomiarem publikowanym, etap 1).
 Publikowany przebieg `tools/compare` z czystego drzewa: `docs/results/numbers-2026-11-30.tsv`. Przebiegi fuzzingu:
 `docs/fuzzing.md`.
 
-## Następny krok: etap 2 (`seal` i `signature`)
+## Etap 2: co powstało (2026-11-30)
 
-Przegląd szkiców `requirements/seal.md` i `requirements/signature.md` z tekstem RFC 8032, ADR o formacie danych
-(nazwy pól JSON, wersja formatu, etykiety zastosowań pieczęci, identyfikator klucza, łańcuch kluczy: SEAL-002,
-SEAL-007 i SIG-009 to propozycje do decyzji właściciela), potem `TestEd25519Vectors` z wektorami wycinanymi
-z `testdata/fetched/rfc/rfc8032.txt` i wzorce bajtów w `testdata/golden/`, dopiero potem kod.
+- pakiet `seal`: `Sign`, `Verify`, `Message` (wiadomość z etykietą zastosowania), `KeyIDOf`, rejestr `Keys`
+  z ważnością i wycofaniem, łańcuch kluczy (`Introduce`, `VerifyChain`), zapis i odczyt JSON pieczęci i rejestru;
+- pakiet `signature`: `New` (budowa i pieczęć), `Signature.Verify`, `CheckContent`, `CheckChain`, `Marshal`
+  i ścisły `Parse`;
+- `internal/cjson`: czytnik i składacz JSON formatów danych na `jcs`, bez `encoding/json`;
+- testy: wektory Ed25519 wycinane z tekstu RFC 8032, ingerencja w każde pole podpisu (w strukturze i w zapisanym
+  JSON), podpis przeniesiony na inny zapis i wersję, ataki na łańcuch kluczy i łańcuch podpisów, odrzucanie
+  zapisów spoza formatu, sprawdzenie pieczęci i identyfikatora bez funkcji biblioteki;
+- wzorce bajtów: `testdata/golden/keys-v1.json`, `seal-v1.json`, `signatures-v1.jsonl`;
+- ADR 0004 (pieczęć i rejestr) i ADR 0005 (podpis), oba przyjęte roboczo; przyjęte wymagania SEAL-001–009
+  i SIG-001–012; 19 nowych kodów błędów w `docs/errors.md`.
+
+Ograniczenia zapisane w ADR: wycofanie i koniec ważności klucza nie są objęte pieczęcią (chroni kopia rejestru
+poza bazą); podpis usunięty z końca łańcucha wykrywa tylko wywołujący, który przechowuje identyfikator ostatniego
+podpisu; czas pieczęci pochodzi z opieczętowanej treści.
+
+## Następny krok: etap 3 (`ceremony`)
+
+Przegląd szkiców `requirements/ceremony.md` z tekstem §11.200 i §11.300, potem testy (każda ścieżka odmowy ze stałym
+kodem i zdarzeniem, `TestSecretsNeverLeak`), potem kod: interfejsy `Reauthenticator`, polityki, zegara i haka
+zdarzeń, `ceremony.Sign` składające `signature.New`. Przed etapem 3 właściciel potwierdza ADR 0004 i 0005, bo
+`ceremony` i `verify` budują na tych formatach.

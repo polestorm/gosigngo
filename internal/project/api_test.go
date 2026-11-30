@@ -22,11 +22,11 @@ const modulePath = "github.com/polestorm/gosigngo"
 
 // publicPackages to pakiety biblioteki z publicznym API; każdy ma wzorzec api/<pakiet>.txt. Nowy pakiet dopisuje
 // się tutaj. API jcs i seal stabilizujemy najwcześniej (ADR 0002).
-var publicPackages = []string{"jcs", "seal"}
+var publicPackages = []string{"jcs", "seal", "signature"}
 
 // libraryPackages to wszystkie pakiety biblioteki (bez narzędzi testów i bez cmd/): ich importy pilnuje
 // TestNoIOImports.
-var libraryPackages = []string{"jcs", "seal", "internal/cjson"}
+var libraryPackages = []string{"jcs", "seal", "signature", "internal/cjson"}
 
 // moduleImports mówi, które pakiety modułu wolno importować każdemu pakietowi biblioteki: zależności idą tylko
 // w dół (docs/design.md), a jcs i seal nie znają reszty (ADR 0002).
@@ -34,6 +34,7 @@ var moduleImports = map[string][]string{
 	"jcs":            {},
 	"internal/cjson": {"jcs"},
 	"seal":           {"internal/cjson"},
+	"signature":      {"jcs", "seal", "internal/cjson"},
 }
 
 // allowedImports to pakiety biblioteki standardowej, które wolno importować kodowi biblioteki: żaden nie daje
@@ -168,7 +169,7 @@ func TestNoIOImports(t *testing.T) {
 }
 
 // TestErrorCatalog: każdy kod błędu z kodu źródłowego jest w docs/errors.md i odwrotnie, a każda stała kodu jest
-// użyta w co najmniej jednym teście swojego pakietu. Wiersz katalogu: | `kod` | `pakiet.Stała` | znaczenie |.
+// użyta (albo jej wartość jest oczekiwana) w co najmniej jednym teście swojego pakietu. Wiersz katalogu: | `kod` | `pakiet.Stała` | znaczenie |.
 // REQ: API-005
 func TestErrorCatalog(t *testing.T) {
 	constRe := regexp.MustCompile(`(?m)^\s*(Code\w+)\s+Code\s*=\s*"([a-z0-9-]+)"`)
@@ -192,7 +193,8 @@ func TestErrorCatalog(t *testing.T) {
 					t.Errorf("%s: code %s is defined twice", pkg, code)
 				}
 				inCode[pkg+"."+code] = name
-				if !regexp.MustCompile(`\b` + name + `\b`).MatchString(tests) {
+				// test wywołuje kod, gdy wymienia jego stałą albo jego wartość jako oczekiwany wynik
+				if !regexp.MustCompile(`\b`+name+`\b`).MatchString(tests) && !strings.Contains(tests, `"`+code+`"`) {
 					t.Errorf("no test of %s raises %s (%s)", pkg, code, name)
 				}
 			}

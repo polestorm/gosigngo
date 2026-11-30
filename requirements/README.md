@@ -9,7 +9,7 @@ Każde wymaganie ma identyfikator `PREFIKS-nnn`. Testy odwołują się do nich p
 | `API` | `api.md` | pokrycie wymagań i przepisów, brak zależności, wzorzec API, kody błędów, dokumentacja | 0, 1 | przyjęte |
 | `JCS` | `jcs.md` | RFC 8785, I-JSON, limity, skrót | 1 | przyjęte |
 | `SEAL` | `seal.md` | pieczęć, rejestr kluczy, obrót, wycofanie | 2 | przyjęte |
-| `SIG` | `signature.md` | struktura, łańcuch, format danych | 2 | szkic |
+| `SIG` | `signature.md` | struktura, łańcuch, format danych | 2 | przyjęte |
 | `CER` | `ceremony.md` | ponowne uwierzytelnienie, polityka, zdarzenia | 3 | szkic |
 | `VER` | `verify.md` | weryfikacja, raport, polecenie | 4 | szkic |
 | `MAN` | `manifest.md` | manifestacja §11.50 | 5 | szkic |

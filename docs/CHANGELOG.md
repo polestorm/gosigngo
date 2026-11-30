@@ -13,3 +13,7 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
 - 2026-11-30, zachowanie: etap 1, pakiet `jcs` (postać kanoniczna RFC 8785, skrót, tryb ścisły liczb, 15 kodów
   błędów). Nowe publiczne API: `api/jcs.txt`. Przyjęte wymagania: JCS-001–013, API-004–007, SAFE-001. Nowy obowiązek
   wywołującego CR-020 (reguła budowy treści zapisu, długie liczby jako napisy).
+- 2026-11-30, format danych: etap 2, pakiety `seal` i `signature`. Nowe formaty: wiadomość pieczętowana
+  `gosigngo-seal-v1`, rejestr kluczy `gosigngo-keys/v1` (ADR 0004), podpis `gosigngo-signature/v1` (ADR 0005); oba
+  ADR przyjęte roboczo, formaty niewydane. Nowe publiczne API: `api/seal.txt`, `api/signature.txt`. Przyjęte
+  wymagania: SEAL-001–009, SIG-001–012. CR-017 rozszerzony o przechowywanie identyfikatora ostatniego podpisu.

@@ -5,9 +5,11 @@ a meaning and the exact content of one version of a record, is sealed so that an
 be verified offline, years later, without the application. Written from 21 CFR Part 11, EU GMP Annex 11 and
 RFC 8785 (JSON canonicalization). No cgo, no dependencies outside the Go standard library.
 
-**Status (2026-11-30): the first of six packages exists.** `jcs` (RFC 8785 canonical form and digest) is written
-and tested; sealing, signatures, the signing ceremony, verification and the printable manifestation are planned
-([roadmap](docs/roadmap.md)). There is no release and no comparison with other libraries yet; no number about
+**Status (2026-11-30): three of six packages exist.** `jcs` (RFC 8785 canonical form and digest), `seal` (Ed25519
+seals, key registry, key chain) and `signature` (the sealed signature of a record version and the chain of
+signatures) are written and tested; the signing ceremony, the verification report with its command-line verifier
+and the printable manifestation are planned ([roadmap](docs/roadmap.md)). The data formats are not frozen until the
+first release. There is no release and no comparison with other libraries yet; no number about
 `gosigngo` appears in this file until a tool in this repository has produced it from public input.
 
 ## Usage
@@ -20,6 +22,22 @@ canonical, err := jcs.Canonicalize([]byte(`{ "title": "SOP-12", "version": 3.0, 
 
 digest, err := jcs.Options{}.Digest(jcs.SHA256, content) // "sha-256:…", the same for every spelling of the same content
 ```
+
+Signing one version of a record and checking it later (the complete example is in
+[signature/example_test.go](signature/example_test.go)):
+
+```go
+content, _ := jcs.Options{}.Digest(jcs.SHA256, contentJSON)
+s, err := signature.New(installationKey, signature.Fields{ /* who, meaning, time, record, content, … */ })
+stored, _ := signature.Marshal(s) // canonical JSON for the application's own table
+
+s, _ = signature.Parse(stored)
+err = s.Verify(keyRegistry)              // any field changed after signing: seal-invalid
+err = s.CheckContent(record, content)    // record edited, or signature moved to another record or version
+```
+
+A signature can be checked without this library: remove `id` and `seal`, canonicalize the rest (RFC 8785), prefix it
+as [ADR 0004](docs/adr/0004-seal-format.md) says and verify the Ed25519 signature with the key from the registry.
 
 Where `jcs` is stricter than RFC 8785: a number that an IEEE 754 double cannot hold without losing digits (for
 example `12345678901234567890`) is rejected by default, because two different contents would otherwise have the same

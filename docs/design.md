@@ -12,6 +12,7 @@ signature           struktura podpisu, łańcuch podpisów wersji, budowa i odcz
 seal                Ed25519 przez crypto.Signer, rejestr kluczy, obrót, wycofanie
 jcs                 RFC 8785, skrót treści
 manifest            dane i HTML do wyświetlenia i wydruku
+internal/cjson      czytnik i składacz JSON formatów danych (na jcs, bez encoding/json)
 ```
 
 Zależności tylko w dół. `jcs` i `seal` nie wiedzą nic o podpisach osób (pytanie 1).
@@ -35,3 +36,4 @@ Ten sam kod działa w aplikacji, w `cmd/gosign-verify` i w teście odtworzenia k
 
 Postać kanoniczna struktury podpisu (nazwy pól JSON, wersja formatu) jest formatem danych przechowywanym latami.
 Zmiana = nowa wersja formatu, a weryfikator czyta wszystkie wcześniejsze. Wzorce bajtów w `testdata/golden/`.
+Formaty opisują ADR 0004 (pieczęć, rejestr kluczy) i ADR 0005 (podpis).

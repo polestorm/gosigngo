@@ -6,6 +6,7 @@
 |---|---|---|
 | przepisy | `requirements/regulations.md`, `docs/caller-responsibilities.md`, `TestRegulationCoverage` | każdy punkt Part 11 i Aneksu 11 dotyczący podpisu: wymaganie z testem albo obowiązek wywołującego (K1) |
 | wektory | `testdata/fetched/` (RFC 8785, RFC 8032), `TestJCSVectors`, `TestEd25519Vectors` (etap 2) | K2 |
+| pieczęć i podpis | `seal/seal_test.go`, `signature/signature_test.go` | wektory RFC 8032, ingerencja w każde pole, przeniesienie podpisu, łańcuch kluczy i podpisów, odrzucanie zapisów spoza formatu (część K3; pełny katalog w etapie 4) |
 | tabele `jcs` | `jcs/jcs_test.go` | wejścia przyjęte z wynikiem, odrzucone z kodem i pozycją, kolejność UTF-16, niezmienniki przeciw `encoding/json` |
 | zapis liczb | `tools/compare` (Node.js, czarna skrzynka) | 10⁷ losowych `float64` z ustalonego ziarna + przypadki brzegowe (K2) |
 | ingerencje | `TestTamperCatalog` | K3 |

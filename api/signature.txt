@@ -1,0 +1,101 @@
+package github.com/polestorm/gosigngo/signature
+
+const (
+	CodeMissingField Code = "missing-field"
+
+	CodeInvalidField Code = "invalid-field"
+
+	CodeInvalidFormat Code = "invalid-format"
+
+	CodeUnsupportedFormat Code = "unsupported-format"
+
+	CodeIDMismatch Code = "id-mismatch"
+
+	CodeContentMismatch Code = "content-mismatch"
+
+	CodeRecordMismatch Code = "record-mismatch"
+
+	CodeChainBroken Code = "chain-broken"
+)
+
+const Format = "gosigngo-signature/v1"
+
+const Purpose seal.Purpose = "gosigngo.signature.v1"
+
+type Code string
+
+type Error struct {
+	Code Code
+
+	Field string
+
+	Message string
+
+	Err error
+}
+
+type Fields struct {
+	Signer Signer
+
+	Meaning Meaning
+
+	Time time.Time
+
+	TimeSource string
+
+	Record Record
+
+	ContentRule string
+
+	Content jcs.Digest
+
+	Authentication string
+
+	SessionID string
+
+	Previous string
+}
+
+type Meaning struct {
+	Code string
+
+	Text string
+}
+
+type Record struct {
+	Type string
+
+	ID string
+
+	Version string
+}
+
+type Signature struct {
+	Fields
+
+	ID string
+
+	Seal seal.Seal
+}
+
+type Signer struct {
+	AccountID string
+
+	Name string
+}
+
+func CheckChain(signatures []Signature, head string) error
+
+func Marshal(s Signature) ([]byte, error)
+
+func New(signer crypto.Signer, fields Fields) (Signature, error)
+
+func Parse(data []byte) (Signature, error)
+
+func (e *Error) Error() string
+
+func (e *Error) Unwrap() error
+
+func (s Signature) CheckContent(record Record, content jcs.Digest) error
+
+func (s Signature) Verify(registry seal.Registry) error

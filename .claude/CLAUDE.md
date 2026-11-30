@@ -8,8 +8,9 @@ zmiana w bazie jest wykrywalna, i daje się sprawdzić bez aplikacji, po latach.
 Reguły wspólne rodziny go*go są w `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go” i następne) i nie są tu
 powtarzane. Ten plik podaje to, co własne dla projektu.
 
-**Stan 2026-11-30: etapy 0 i 1 zrobione (infrastruktura i pakiet `jcs`).** ADR 0001 jest przyjęty
-(2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
+**Stan 2026-11-30: etapy 0–2 zrobione (infrastruktura, `jcs`, `seal`, `signature`).** ADR 0001 jest przyjęty
+(2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. **ADR 0004 i 0005 (formaty pieczęci, rejestru kluczy i podpisu)
+są przyjęte roboczo i czekają na potwierdzenie właściciela.** Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
 `README.md`, potem `docs/adr/0001-scope-and-acceptance.md`, `docs/design.md`, `docs/roadmap.md`,
 `docs/provenance.md` i `docs/adr/open-questions.md`.
 
@@ -48,7 +49,7 @@ powtarzane. Ten plik podaje to, co własne dla projektu.
 
 ## Jak pracujemy
 
-- etapy z `docs/roadmap.md`; **następny krok: etap 2 (`seal` i `signature`)**, zaczyna się od ADR o formacie danych; pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
+- etapy z `docs/roadmap.md`; **następny krok: etap 3 (`ceremony`)**, po potwierdzeniu ADR 0004 i 0005; pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
 - teksty przepisów (21 CFR Part 11, Aneks 11, wytyczne FDA i PIC/S) są publiczne i wolno je czytać; **norm płatnych
   (ISO 13485, GAMP 5) nie wczytujemy do kontekstu ani do repozytorium** — punkty norm podajemy tylko numerem;
 - najpierw test (wektor RFC, scenariusz ingerencji, punkt przepisu), potem kod;
