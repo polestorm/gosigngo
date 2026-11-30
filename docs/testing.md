@@ -21,7 +21,7 @@ Jak powtórzyć każdy pomiar: `docs/methodology.md`.
 
 | Data | Commit | K1 | K2 | K3 | Uwagi |
 |---|---|---|---|---|---|
-| — | — | — | — | — | jeszcze bez kodu biblioteki |
+| 2026-11-30 | `a066241` | — | zapis liczb: 12 028 136 wartości (28 136 brzegowych, 10⁷ losowych wzorców bitowych, 10⁶ ułamków dziesiętnych, 10⁶ całkowitych), 0 różnic z Node.js v26.11.1 (V8 14.6.202.34); wektory RFC 8785 zgodne (`TestJCSVectors`) | — | K2 spełnione w zakresie `jcs`; surowy wynik: `docs/results/numbers-2026-11-30.tsv`, metoda: `docs/methodology.md`; darwin/arm64, Go 1.26.6 |
 
 ## Sprawdzenie narzędzi (to nie są pomiary kryteriów)
 

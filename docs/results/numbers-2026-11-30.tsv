@@ -1,0 +1,15 @@
+# number serialization: candidate against the ECMAScript reference (K2)
+# date	2026-11-30
+# commit	a066241
+# reference	Node.js v26.11.1, V8 14.6.202.34-node.37
+# candidate	gosigngo jcs.AppendNumber
+# go	go1.26.6 darwin/arm64
+# seed	0x8785202611300001
+# reference output sha256	0ef6e0c59a91650692f36d891399162b7f3316dfd0d34008d804336d807e8f25
+# elapsed	2.2s
+class	values	mismatches
+edge	28136	0
+bits	10000000	0
+decimal	1000000	0
+integer	1000000	0
+total	12028136	0

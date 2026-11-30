@@ -5,7 +5,7 @@ Szacunki z 2026-11-30, w godzinach pracy z asystentem; przyjęte razem z ADR 000
 | Etap | Zakres | Szacunek | Stan |
 |---|---|---|---|
 | 0 | infrastruktura: `tools/fetch` (wektory RFC 8785, RFC 8032), test pokrycia wymagań i przepisów (`requirements/`, `docs/caller-responsibilities.md`), szkielet fuzzingu, `tools/compare` (Node.js jako odniesienie zapisu liczb), wzorzec API | 3–5 h | zrobiony 2026-11-30 |
-| 1 | `jcs`: parser I-JSON z limitami, sortowanie po UTF-16, zapis liczb według ECMA-262, skrót | 6–10 h | zrobiony 2026-11-30; kampania fuzzingu na Synology i publikowany pomiar K2 po commicie |
+| 1 | `jcs`: parser I-JSON z limitami, sortowanie po UTF-16, zapis liczb według ECMA-262, skrót | 6–10 h | zrobiony 2026-11-30 (commit `a066241`, pomiar K2 w `docs/results/`) |
 | 2 | `seal` i `signature`: format, pieczęć, rejestr kluczy, obrót i wycofanie, łańcuch podpisów wersji, wzorce bajtów | 6–9 h | — |
 | 3 | `ceremony`: interfejsy `Reauthenticator` i polityki, sesja, zdarzenia, tryby §11.200 | 4–6 h | — |
 | 4 | `verify`, raport, `cmd/gosign-verify`, katalog ingerencji (K3) | 5–8 h | — |
@@ -41,9 +41,8 @@ pomiarem publikowanym, etap 1).
 - przyjęte wymagania: JCS-001–013, API-004–007, SAFE-001; wzorzec API `api/jcs.txt`;
 - `docs/methodology.md` (jak powtórzyć pomiary).
 
-Do zrobienia po commicie etapu 1: publikowany przebieg `tools/compare` z czystego drzewa do `docs/results/` oraz
-kampania `FuzzCanonicalize` na Synology (K5 liczy się dopiero na kandydacie do wydania, ale wczesna kampania
-znajduje błędy taniej).
+Publikowany przebieg `tools/compare` z czystego drzewa: `docs/results/numbers-2026-11-30.tsv`. Przebiegi fuzzingu:
+`docs/fuzzing.md`.
 
 ## Następny krok: etap 2 (`seal` i `signature`)
 
