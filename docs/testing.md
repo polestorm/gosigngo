@@ -16,6 +16,7 @@
 | ceremonia | `ceremony/ceremony_test.go` | każda odmowa: stały kod, jedno zdarzenie, brak podpisu; tryb domyślny i tryb serii §11.200 |
 | wzorce bajtów | `testdata/golden/` | format danych jest kontraktem (K8) |
 | wydajność | `tools/bench` | K7 |
+| dowody | `tools/evidence` | K9: przepisy i wymagania → testy → wynik przebiegu |
 
 ## Pomiary
 

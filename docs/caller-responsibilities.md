@@ -1,6 +1,6 @@
 # What the calling application must do
 
-Status: draft of 2026-11-30, written with the plan; each item is reviewed when the stage that touches it starts.
+Status: 2026-11-30, complete for the packages that exist; reviewed again before the first release.
 
 `gosigngo` builds, seals and verifies electronic signatures of records. It does not store anything, does not
 authenticate anyone by itself and does not decide who may sign. Part 11 and Annex 11 also ask for things that only

@@ -5,7 +5,7 @@ Każde wymaganie ma identyfikator `PREFIKS-nnn`. Testy odwołują się do nich p
 
 | Prefiks | Plik | Zakres | Etap | Status |
 |---|---|---|---|---|
-| `REG` | `regulations.md` | punkty Part 11 i Aneksu 11: odwołanie do wymagań albo do obowiązku wywołującego (`CR-nnn` w `docs/caller-responsibilities.md`) | 0 | szkic |
+| `REG` | `regulations.md` | punkty Part 11 i Aneksu 11: odwołanie do wymagań albo do obowiązku wywołującego (`CR-nnn` w `docs/caller-responsibilities.md`) | 0 | przyjęte |
 | `API` | `api.md` | pokrycie wymagań i przepisów, brak zależności, wzorzec API, kody błędów, dokumentacja | 0, 1 | przyjęte |
 | `JCS` | `jcs.md` | RFC 8785, I-JSON, limity, skrót | 1 | przyjęte |
 | `SEAL` | `seal.md` | pieczęć, rejestr kluczy, obrót, wycofanie | 2 | przyjęte |
@@ -15,6 +15,7 @@ Każde wymaganie ma identyfikator `PREFIKS-nnn`. Testy odwołują się do nich p
 | `MAN` | `manifest.md` | manifestacja §11.50 | 5 | przyjęte |
 | `SAFE` | `safety.md` | sekrety, czas stały, brak wejścia-wyjścia, dane prywatne | 0–4 | przyjęte |
 | `DET` | `determinism.md` | powtarzalność, wzorce bajtów, wydajność | 1–6 | przyjęte |
+| `EVD` | `evidence.md` | pakiet dowodów (K9) | 6 | przyjęte |
 
 ## Szkic a wymaganie przyjęte
 

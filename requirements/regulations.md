@@ -1,6 +1,6 @@
 # Przepisy: śledzalność (K1)
 
-Status: szkic
+Status: przyjęte
 
 Punkty 21 CFR Part 11 i EU GMP Aneksu 11 dotyczące podpisu elektronicznego. Kolumna „Treść” jest naszym skrótem,
 nie cytatem; brzmienie sprawdzono 2026-11-30 z tekstem eCFR (Part 11 w brzmieniu z 2026-01-01,
@@ -10,8 +10,8 @@ wiersz z samymi `CR` oznacza punkt w całości po stronie wywołującego. Listę
 `TestRegulationCoverage`; §11.10(j) i Aneks 11 pkt 15 dopisano do niej 2026-11-30 (decyzja właściciela), bo wymieniają
 podpis.
 
-Plik zostaje szkicem, dopóki wskazane wymagania są szkicami; przyjęcie następuje w etapie 6, po przyjęciu ostatniego
-z nich.
+Przyjęte 2026-11-30, gdy wszystkie wskazane wymagania były przyjęte, czyli miały testy; `TestRegulationCoverage`
+pilnuje, żeby tak zostało.
 
 | Id | Punkt | Treść (skrót) | Realizacja |
 |---|---|---|---|

@@ -93,6 +93,9 @@ Przyjęte wymagania MAN-001–005.
 
 ## Następny krok: etap 6 (odbiór)
 
-Zrobione z etapu 6: `tools/bench` i pomiar K7 (`docs/results/bench-2026-11-30.tsv`). Zostaje: `tools/evidence` (K9), kampania fuzzingu 24 h na Synology na kandydacie do wydania (K5), przyjęcie pliku
-przepisów (K1), próba u odbiorcy (K8). Przed etapem 6 właściciel potwierdza ADR 0004–0007: po pierwszym tagu
+Zrobione z etapu 6 (2026-11-30): `tools/bench` i pomiar K7 (`docs/results/bench-2026-11-30.tsv`), `tools/evidence`
+i pakiet dowodów (K9, `docs/results/evidence-2026-11-30.md`), przyjęcie pliku przepisów (K1: 27 punktów, wszystkie
+wskazane wymagania mają testy). Zostaje: kampania fuzzingu 24 h na Synology na kandydacie do wydania (K5), próba
+u odbiorcy, czyli QMS podpisuje i weryfikuje zapisy w swoim etapie 0 (K8), tabela porównania z innymi
+implementacjami RFC 8785 w README (czarna skrzynka, osobna decyzja), publikacja repozytorium. Przed etapem 6 właściciel potwierdza ADR 0004–0007: po pierwszym tagu
 formaty są zamrożone.

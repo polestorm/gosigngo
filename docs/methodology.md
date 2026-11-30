@@ -87,3 +87,19 @@ go -C tools/bench run . -host "<machine>" -raw ../../docs/results/bench.tsv
 ```
 
 There is no comparison with other libraries here: these are thresholds of this project, not a ranking.
+
+## Evidence package (criterion K9)
+
+`tools/evidence` reads the requirements (`requirements/*.md`), the regulation table
+(`requirements/regulations.md`) and the caller's responsibilities, finds the tests that name each requirement in a
+`REQ:` line above the test function, runs the tests of the library module and of every tool module
+(`go test -json -count=1 ./...`) and writes one Markdown report: every regulation point with what implements it,
+every requirement with its tests and the result of each. The evidence is complete, and the exit status 0, when
+every accepted requirement has at least one test, all its tests passed and no test of the run failed. The test
+that compares number serialization with Node.js needs `node` on the path; without it that test is skipped and
+the requirement it covers is reported as not passed.
+
+```sh
+go -C tools/fetch run . -root ../..
+go -C tools/evidence run . -root ../.. -out ../../docs/results/evidence.md
+```
