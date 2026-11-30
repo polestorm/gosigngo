@@ -9,7 +9,7 @@ Szacunki z 2026-11-30, w godzinach pracy z asystentem; przyjęte razem z ADR 000
 | 2 | `seal` i `signature`: format, pieczęć, rejestr kluczy, obrót i wycofanie, łańcuch podpisów wersji, wzorce bajtów | 6–9 h | zrobiony 2026-11-30; format (ADR 0004, 0005) czeka na potwierdzenie właściciela |
 | 3 | `ceremony`: interfejsy `Reauthenticator` i polityki, sesja, zdarzenia, tryby §11.200 | 4–6 h | zrobiony 2026-11-30; ADR 0006 czeka na potwierdzenie właściciela |
 | 4 | `verify`, raport, `cmd/gosign-verify`, katalog ingerencji (K3) | 5–8 h | zrobiony 2026-11-30; ADR 0007 czeka na potwierdzenie właściciela |
-| 5 | `manifest`: dane i HTML do wydruku | 2–3 h | — |
+| 5 | `manifest`: dane i HTML do wydruku | 2–3 h | zrobiony 2026-11-30 |
 | 6 | utwardzanie i odbiór: fuzzing, wydajność, pakiet dowodów, próba u odbiorcy | 4–6 h | — |
 | | **razem** | **30–47 h** | |
 
@@ -85,9 +85,15 @@ podpisu; czas pieczęci pochodzi z opieczętowanej treści.
 - `FuzzVerify`; wzorce `testdata/golden/export-v1.json`, `report-valid-v1.json`, `report-invalid-v1.json`;
 - ADR 0007 (przyjęty roboczo); przyjęte wymagania VER-001–007 i SAFE-006.
 
-## Następny krok: etap 5 (`manifest`) i etap 6 (odbiór)
+## Etap 5: co powstało (2026-11-30)
 
-Etap 5: `manifest` (dane i HTML do wyświetlenia i wydruku, §11.50), wymagania MAN-001–005. Etap 6: `tools/bench`
+Pakiet `manifest`: `New` (imię i nazwisko, czas w strefie wywołującego z przesunięciem, znaczenie; tylko pola objęte
+pieczęcią), `Text` i `HTML` (fragment bez stylów i skryptów, wszystko zakodowane), etykiety przez `Labels`.
+Przyjęte wymagania MAN-001–005.
+
+## Następny krok: etap 6 (odbiór)
+
+Etap 6: `tools/bench`
 (K7), `tools/evidence` (K9), kampania fuzzingu 24 h na Synology na kandydacie do wydania (K5), przyjęcie pliku
 przepisów (K1), próba u odbiorcy (K8). Przed etapem 6 właściciel potwierdza ADR 0004–0007: po pierwszym tagu
 formaty są zamrożone.

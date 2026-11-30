@@ -51,3 +51,4 @@ Ta tabela musi być ostatnia w pliku: `tools/fuzz` dopisuje wiersze na jego koń
 
 | Data | Commit | Host i sprzęt | Fuzzer | Czas zegarowy | Wykonania | Wynik |
 |---|---|---|---|---|---|---|
+| 2026-11-30 13:47 | `42b3b0e` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzCanonicalize` (./jcs) | 20m1s | 181610276 | ok |

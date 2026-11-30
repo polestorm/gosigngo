@@ -22,11 +22,11 @@ const modulePath = "github.com/polestorm/gosigngo"
 
 // publicPackages to pakiety biblioteki z publicznym API; każdy ma wzorzec api/<pakiet>.txt. Nowy pakiet dopisuje
 // się tutaj. API jcs i seal stabilizujemy najwcześniej (ADR 0002).
-var publicPackages = []string{"jcs", "seal", "signature", "ceremony", "verify"}
+var publicPackages = []string{"jcs", "seal", "signature", "ceremony", "verify", "manifest"}
 
 // libraryPackages to wszystkie pakiety biblioteki (bez narzędzi testów i bez cmd/): ich importy pilnuje
 // TestNoIOImports.
-var libraryPackages = []string{"jcs", "seal", "signature", "ceremony", "verify", "internal/cjson"}
+var libraryPackages = []string{"jcs", "seal", "signature", "ceremony", "verify", "manifest", "internal/cjson"}
 
 // moduleImports mówi, które pakiety modułu wolno importować każdemu pakietowi biblioteki: zależności idą tylko
 // w dół (docs/design.md), a jcs i seal nie znają reszty (ADR 0002).
@@ -37,6 +37,7 @@ var moduleImports = map[string][]string{
 	"signature":      {"jcs", "seal", "internal/cjson"},
 	"ceremony":       {"jcs", "signature"},
 	"verify":         {"jcs", "seal", "signature", "internal/cjson"},
+	"manifest":       {"signature"},
 }
 
 // allowedImports to pakiety biblioteki standardowej, które wolno importować kodowi biblioteki: żaden nie daje
@@ -44,7 +45,7 @@ var moduleImports = map[string][]string{
 // Nie ma tu fmt ani log (wciągają os), os, net, syscall, unsafe.
 var allowedImports = map[string]bool{
 	"bytes": true, "context": true, "crypto": true, "crypto/ed25519": true, "crypto/sha256": true,
-	"crypto/sha512": true, "crypto/subtle": true, "encoding/base64": true, "encoding/hex": true, "errors": true,
+	"crypto/sha512": true, "crypto/subtle": true, "encoding/base64": true, "encoding/hex": true, "errors": true, "html": true,
 	"io": true, "math": true, "math/bits": true, "slices": true, "sort": true, "strconv": true, "strings": true,
 	"time": true, "unicode/utf16": true, "unicode/utf8": true,
 }

@@ -5,11 +5,12 @@ a meaning and the exact content of one version of a record, is sealed so that an
 be verified offline, years later, without the application. Written from 21 CFR Part 11, EU GMP Annex 11 and
 RFC 8785 (JSON canonicalization). No cgo, no dependencies outside the Go standard library.
 
-**Status (2026-11-30): five of six packages exist.** `jcs` (RFC 8785 canonical form and digest), `seal` (Ed25519
+**Status (2026-11-30): all six packages exist; not released.** `jcs` (RFC 8785 canonical form and digest), `seal` (Ed25519
 seals, key registry, key chain), `signature` (the sealed signature of a record version and the chain of
 signatures), `ceremony` (re-authentication, policy, events, then the signature) and `verify` (verdicts, export,
-report, the command `gosign-verify`) are written and tested; the printable manifestation, the benchmarks and the
-24-hour fuzzing campaign are still to come ([roadmap](docs/roadmap.md)). The data formats are not frozen until the
+report, the command `gosign-verify`) and `manifest` (what a display or printout of a signed record shows) are
+written and tested; the published benchmarks, the 24-hour fuzzing campaign and the trial at the first user are
+still to come ([roadmap](docs/roadmap.md)). The data formats are not frozen until the
 first release. There is no release and no comparison with other libraries yet; no number about
 `gosigngo` appears in this file until a tool in this repository has produced it from public input.
 

@@ -1,0 +1,29 @@
+package github.com/polestorm/gosigngo/manifest
+
+type Labels struct {
+	SignedBy string
+
+	Time string
+
+	Meaning string
+}
+
+type Manifestation struct {
+	Name string
+
+	Time string
+
+	TimeUTC string
+
+	Meaning string
+
+	MeaningCode string
+
+	SignatureID string
+}
+
+func New(s signature.Signature, zone *time.Location) Manifestation
+
+func (m Manifestation) HTML(labels Labels) string
+
+func (m Manifestation) Text(labels Labels) string

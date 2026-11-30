@@ -22,3 +22,5 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
 - 2026-11-30, format danych: etap 4, pakiet `verify` i polecenie `cmd/gosign-verify`. Nowe formaty: eksport
   `gosigngo-export/v1` i raport `gosigngo-report/v1` (ADR 0007, przyjęty roboczo). Nowe publiczne API:
   `api/verify.txt`. Przyjęte wymagania: VER-001–007, SAFE-006.
+- 2026-11-30, zachowanie: etap 5, pakiet `manifest` (manifestacja podpisu §11.50). Nowe publiczne API:
+  `api/manifest.txt`. Przyjęte wymagania: MAN-001–005.
