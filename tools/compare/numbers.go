@@ -121,7 +121,7 @@ func edgeCases() []float64 {
 // formatECMAScript zapisuje liczbę skończoną według ECMA-262 Number::toString (podstawa 10): najkrótszy ciąg cyfr
 // s i wykładnik n takie, że s × 10^(n−k) jest liczbą (k to liczba cyfr), ułożone w jedną z pięciu postaci zależnie
 // od n. Cyfry i wykładnik daje strconv (najkrótszy zapis odczytywany z powrotem jako ta sama liczba). To wyrocznia
-// pośrednia z docs/provenance.md: w etapie 0 jest kandydatem porównania, od etapu 1 kandydatem jest pakiet jcs.
+// pośrednia z docs/provenance.md: testy narzędzia porównują nią odniesienie niezależnie od pakietu jcs.
 func formatECMAScript(f float64) string {
 	if f == 0 {
 		return "0" // także −0

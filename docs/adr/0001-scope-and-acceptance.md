@@ -1,6 +1,6 @@
 # ADR 0001: zakres i kryteria gotowości
 
-Stan: **propozycja z 2026-11-30, do potwierdzenia przez właściciela.**
+Stan: **przyjęta 2026-11-30** (decyzja właściciela; propozycja z tego samego dnia).
 
 ## Kontekst
 
@@ -13,7 +13,7 @@ co odręczny, jest trwale związany z zapisem, ma czas i datę). Każdy taki pro
 jako wiersz w tabeli z identyfikatorem użytkownika, bez kanonicznej postaci treści i bez ochrony przed zmianą w bazie
 z pominięciem programu.
 
-## Decyzja (proponowana)
+## Decyzja
 
 1. **Podpis zapisu** (`signature`): struktura z polami: identyfikator podpisu, niezmienny identyfikator osoby, imię
    i nazwisko w chwili podpisu, znaczenie (kod i tekst z listy wywołującego), czas UTC i źródło czasu, odwołanie do
@@ -46,7 +46,8 @@ z pominięciem programu.
 
 ## Kryteria gotowości
 
-Tabela K1–K9 z miarami: `.claude/CLAUDE.md` (skrót) — miary są wiążące w brzmieniu z tego pliku po potwierdzeniu ADR.
+Tabela K1–K9 z miarami: `.claude/CLAUDE.md` — miary są wiążące w brzmieniu z tego pliku (stan z 2026-11-30, z listą K1
+rozszerzoną o Part 11 §11.10(j) i Aneks 11 pkt 15).
 
 ## Konsekwencje
 

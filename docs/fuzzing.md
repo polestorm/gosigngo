@@ -2,7 +2,7 @@
 
 Kryterium K5 (ADR 0001): fuzzery bez paniki i bez naruszenia niezmienników przez co najmniej 24 h łącznie na
 kandydacie do wydania. Kampanię prowadzi `tools/fuzz` (przeniesione z `gozipgo` w etapie 0); każdy przebieg dopisuje
-tu jeden wiersz. Stan z 2026-11-30: szkielet, w module nie ma jeszcze żadnego fuzzera.
+tu jeden wiersz. Stan z 2026-11-30: jeden fuzzer (`FuzzCanonicalize`), kampanii na serwerze jeszcze nie było.
 
 ## Gdzie wolno uruchamiać
 
@@ -30,12 +30,12 @@ go -C tools/fuzz run . -root ../.. -only Canonicalize -duration 2m -parallel 2  
 Do K5 liczą się wiersze tabeli „Przebiegi” z wynikiem „ok”, z czystego drzewa, na commicie kandydata albo na
 commicie o tym samym kodzie biblioteki; wiersz z awarią na kodzie kandydata zeruje licznik.
 
-## Fuzzery i niezmienniki (plan)
+## Fuzzery i niezmienniki
 
 | Fuzzer | Pakiet | Niezmiennik | Od etapu |
 |---|---|---|---|
-| `FuzzCanonicalize` | `jcs` | bez paniki; błąd ma znany kod i pozycję w wejściu; wejście przyjęte daje wynik, który jest poprawnym JSON (czyta go `encoding/json`), ma te same wartości co wejście i jest punktem stałym kanonikalizacji; wejście, które odrzuca `encoding/json`, odrzucamy i my | 1 |
-| `FuzzVerify` | `verify` | bez paniki dla dowolnych bajtów podpisu, treści i rejestru kluczy; werdykt ma znany kod; podpis poprawny po zmianie dowolnego bajtu przestaje być werdyktem „ważny” | 4 |
+| `FuzzCanonicalize` | `jcs` | bez paniki; błąd ma znany kod i pozycję w wejściu; wejście przyjęte daje wynik, który jest poprawnym JSON (czyta go `encoding/json`), ma te same wartości co wejście i jest punktem stałym kanonikalizacji; tryb ścisły przyjmuje podzbiór wejść z tym samym wynikiem, a odrzuca wyłącznie kodem `number-inexact`; wejście, które odrzuca `encoding/json`, odrzucamy i my | 1 (jest) |
+| `FuzzVerify` (plan) | `verify` | bez paniki dla dowolnych bajtów podpisu, treści i rejestru kluczy; werdykt ma znany kod; podpis poprawny po zmianie dowolnego bajtu przestaje być werdyktem „ważny” | 4 |
 
 Wejścia startowe: przykłady z RFC 8785 (`testdata/fetched/rfc`), wzorce bajtów (`testdata/golden`) i wejścia regresji
 (`<pakiet>/testdata/fuzz`).

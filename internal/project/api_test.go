@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -19,12 +21,18 @@ var update = flag.Bool("update", false, "rewrite the API snapshots api/*.txt")
 const modulePath = "github.com/polestorm/gosigngo"
 
 // publicPackages to pakiety biblioteki z publicznym API; każdy ma wzorzec api/<pakiet>.txt. Nowy pakiet dopisuje
-// się tutaj. Pierwsze będą jcs (etap 1) i seal (etap 2): ich API stabilizujemy najwcześniej (ADR 0002).
-var publicPackages = []string{}
+// się tutaj. Po jcs (etap 1) przyjdzie seal (etap 2): ich API stabilizujemy najwcześniej (ADR 0002).
+var publicPackages = []string{"jcs"}
 
 // libraryPackages to wszystkie pakiety biblioteki (bez narzędzi testów i bez cmd/): ich importy pilnuje
 // TestNoIOImports.
-var libraryPackages = []string{}
+var libraryPackages = []string{"jcs"}
+
+// moduleImports mówi, które pakiety modułu wolno importować każdemu pakietowi biblioteki: zależności idą tylko
+// w dół (docs/design.md), a jcs i seal nie znają reszty (ADR 0002).
+var moduleImports = map[string][]string{
+	"jcs": {},
+}
 
 // allowedImports to pakiety biblioteki standardowej, które wolno importować kodowi biblioteki: żaden nie daje
 // dostępu do sieci ani systemu plików. Nowy pakiet na liście wymaga decyzji (.claude/CLAUDE.md, „Zasady własne”).
@@ -66,12 +74,9 @@ func readFile(t *testing.T, path string) string {
 
 // TestAPISnapshot mierzy kryterium K4: publiczne API każdego pakietu jest równe wzorcowi api/<pakiet>.txt.
 // Zmiana API wymaga `go test ./internal/project -run TestAPISnapshot -update`, przeglądu różnicy i wpisu w ADR
-// albo docs/CHANGELOG.md. W etapie 0 lista pakietów jest pusta i test niczego nie porównuje.
+// albo docs/CHANGELOG.md.
 // REQ: API-004
 func TestAPISnapshot(t *testing.T) {
-	if len(publicPackages) == 0 {
-		t.Log("no public packages yet (stage 0)")
-	}
 	for _, pkg := range publicPackages {
 		got, err := testkit.APISnapshot(pkg, modulePath+"/"+pkg)
 		if err != nil {
@@ -111,8 +116,8 @@ func TestNoDependencies(t *testing.T) {
 // TestNoIOImports mierzy część kryterium K6: pakiety biblioteki importują tylko pakiety z listy allowedImports
 // i własne pakiety modułu. Pliki testów nie są sprawdzane: tam biblioteka standardowa bywa wyrocznią. Lista
 // pakietów biblioteki musi być pełna: każdy katalog z kodem Go poza cmd/, narzędziami i pakietami testów jest na
-// niej, więc nowy pakiet nie ominie sprawdzenia.
-// REQ: SAFE-001
+// niej, więc nowy pakiet nie ominie sprawdzenia. Importy własnych pakietów modułu ogranicza moduleImports.
+// REQ: SAFE-001 API-007
 func TestNoIOImports(t *testing.T) {
 	checked := 0
 	for _, pkg := range libraryPackages {
@@ -128,7 +133,11 @@ func TestNoIOImports(t *testing.T) {
 			checked++
 			for _, imp := range parsed.Imports {
 				path, _ := strconv.Unquote(imp.Path.Value)
-				if path == modulePath+"/internal/testkit" || !allowedImports[path] && !strings.HasPrefix(path, modulePath+"/") {
+				if own, ok := strings.CutPrefix(path, modulePath+"/"); ok {
+					if !slices.Contains(moduleImports[pkg], own) {
+						t.Errorf("%s imports %s, which package %s may not import (moduleImports)", f, path, pkg)
+					}
+				} else if !allowedImports[path] {
 					t.Errorf("%s imports %s, which library code may not import", f, path)
 				}
 			}
@@ -154,6 +163,97 @@ func TestNoIOImports(t *testing.T) {
 		return nil
 	})
 	t.Logf("%d library files in %d packages checked", checked, len(libraryPackages))
+}
+
+// TestErrorCatalog: każdy kod błędu z kodu źródłowego jest w docs/errors.md i odwrotnie, a każda stała kodu jest
+// użyta w co najmniej jednym teście swojego pakietu. Wiersz katalogu: | `kod` | `pakiet.Stała` | znaczenie |.
+// REQ: API-005
+func TestErrorCatalog(t *testing.T) {
+	constRe := regexp.MustCompile(`(?m)^\s*(Code\w+)\s+Code\s*=\s*"([a-z0-9-]+)"`)
+	rowRe := regexp.MustCompile("(?m)^\\| `([a-z0-9-]+)` \\| `(\\w+)\\.(Code\\w+)` \\|")
+	inCode := map[string]string{} // pakiet.kod → stała
+	for _, pkg := range publicPackages {
+		files, _ := filepath.Glob(filepath.Join(pkg, "*.go"))
+		tests := ""
+		for _, f := range files {
+			if strings.HasSuffix(f, "_test.go") {
+				tests += readFile(t, f)
+			}
+		}
+		for _, f := range files {
+			if strings.HasSuffix(f, "_test.go") {
+				continue
+			}
+			for _, m := range constRe.FindAllStringSubmatch(readFile(t, f), -1) {
+				name, code := m[1], m[2]
+				if _, dup := inCode[pkg+"."+code]; dup {
+					t.Errorf("%s: code %s is defined twice", pkg, code)
+				}
+				inCode[pkg+"."+code] = name
+				if !regexp.MustCompile(`\b` + name + `\b`).MatchString(tests) {
+					t.Errorf("no test of %s raises %s (%s)", pkg, code, name)
+				}
+			}
+		}
+	}
+	inDoc := map[string]bool{}
+	for _, m := range rowRe.FindAllStringSubmatch(readFile(t, "docs/errors.md"), -1) {
+		key := m[2] + "." + m[1]
+		if inDoc[key] {
+			t.Errorf("docs/errors.md lists %s twice", key)
+		}
+		inDoc[key] = true
+		if inCode[key] != "" && inCode[key] != m[3] {
+			t.Errorf("docs/errors.md gives %s the constant %s, the code has %s", key, m[3], inCode[key])
+		}
+	}
+	var problems []string
+	for c := range inCode {
+		if !inDoc[c] {
+			problems = append(problems, "missing from docs/errors.md: "+c)
+		}
+	}
+	for c := range inDoc {
+		if inCode[c] == "" {
+			problems = append(problems, "in docs/errors.md, not in the code: "+c)
+		}
+	}
+	sort.Strings(problems)
+	for _, p := range problems {
+		t.Error(p)
+	}
+	if len(inCode) == 0 {
+		t.Error("no error codes found")
+	}
+	t.Logf("%d error codes", len(inCode))
+}
+
+// TestExportedDocumented: każdy eksportowany identyfikator pakietu publicznego ma komentarz dokumentacyjny,
+// a pakiet ma przykład Example* (sprawdzany przez go test).
+// REQ: API-006
+func TestExportedDocumented(t *testing.T) {
+	for _, pkg := range publicPackages {
+		fset := token.NewFileSet()
+		pkgs, err := parser.ParseDir(fset, pkg, nil, parser.ParseComments)
+		if err != nil {
+			t.Fatal(err)
+		}
+		examples := 0
+		for _, p := range pkgs {
+			for name, f := range p.Files {
+				if strings.HasSuffix(name, "_test.go") {
+					examples += strings.Count(readFile(t, name), "\nfunc Example")
+					continue
+				}
+				for _, msg := range undocumented(f) {
+					t.Errorf("%s: %s has no doc comment", name, msg)
+				}
+			}
+		}
+		if examples == 0 {
+			t.Errorf("package %s has no Example", pkg)
+		}
+	}
 }
 
 // TestNoPrivatePaths: pliki repozytorium nie zawierają ścieżek katalogów domowych, czyli śladu maszyny, na której

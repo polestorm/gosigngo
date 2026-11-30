@@ -5,7 +5,8 @@
 | Warstwa | Gdzie | Co sprawdza |
 |---|---|---|
 | przepisy | `requirements/regulations.md`, `docs/caller-responsibilities.md`, `TestRegulationCoverage` | każdy punkt Part 11 i Aneksu 11 dotyczący podpisu: wymaganie z testem albo obowiązek wywołującego (K1) |
-| wektory | `testdata/fetched/` (RFC 8785, RFC 8032), `TestJCSVectors`, `TestEd25519Vectors` | K2 |
+| wektory | `testdata/fetched/` (RFC 8785, RFC 8032), `TestJCSVectors`, `TestEd25519Vectors` (etap 2) | K2 |
+| tabele `jcs` | `jcs/jcs_test.go` | wejścia przyjęte z wynikiem, odrzucone z kodem i pozycją, kolejność UTF-16, niezmienniki przeciw `encoding/json` |
 | zapis liczb | `tools/compare` (Node.js, czarna skrzynka) | 10⁷ losowych `float64` z ustalonego ziarna + przypadki brzegowe (K2) |
 | ingerencje | `TestTamperCatalog` | K3 |
 | wymagania | `TestRequirementsCovered`, `TestAPISnapshot` | K4 |
@@ -15,6 +16,8 @@
 | wydajność | `tools/bench` | K7 |
 
 ## Pomiary
+
+Jak powtórzyć każdy pomiar: `docs/methodology.md`.
 
 | Data | Commit | K1 | K2 | K3 | Uwagi |
 |---|---|---|---|---|---|
@@ -27,5 +30,10 @@
 | 2026-11-30 | brak (drzewo robocze przed pierwszym commitem) | `go -C tools/compare run .`: wyrocznia pośrednia (`strconv` + układ z ECMA-262) przeciw Node.js v26.11.1 (V8 14.6.202.34), ziarno `0x8785202611300001`, darwin/arm64, Go 1.26.6 | 12 028 136 wartości (28 136 brzegowych, 10⁷ losowych wzorców bitowych, 10⁶ ułamków dziesiętnych, 10⁶ całkowitych), 0 różnic; SHA-256 wyjścia odniesienia `0ef6e0c59a91650692f36d891399162b7f3316dfd0d34008d804336d807e8f25`; 2,1 s |
 | 2026-11-30 | brak | `TestRegulationCoverage` | 27 punktów przepisów (wszystkie wymagane przez K1 po dopisaniu §11.10(j) i Aneksu 11 pkt 15): 19 z wymaganiem biblioteki, 8 tylko po stronie wywołującego; 19 obowiązków wywołującego; plik przepisów jest szkicem |
 
-Wiersz o zapisie liczb nie jest pomiarem K2: kandydatem nie jest jeszcze pakiet `jcs`. Pokazuje, że narzędzie
+| 2026-11-30 | `7617f95` + zmiany etapu 1 (drzewo robocze) | `go -C tools/compare run .`: `jcs.AppendNumber` przeciw Node.js v26.11.1 (V8 14.6.202.34), to samo ziarno i sprzęt | 12 028 136 wartości, 0 różnic; ten sam SHA-256 wyjścia odniesienia; 2,1 s. Przebieg z drzewa z niezatwierdzonymi zmianami: do K2 liczy się dopiero przebieg z czystego commitu zapisany w `docs/results/` |
+| 2026-11-30 | drzewo robocze | `TestJCSVectors` | przykład RFC 8785 pkt 3.2.2–3.2.4 (tekst i bajty), sortowanie z pkt 3.2.3, 26 wierszy dodatku B: zgodne |
+| 2026-11-30 | drzewo robocze | `go test -bench Canonicalize1MB ./jcs` (Apple M4, darwin/arm64, Go 1.26.6) | 6,1 ms na dokument 1,15 MB (188 MB/s); podgląd K7, pomiar publikowany zrobi `tools/bench` |
+| 2026-11-30 | drzewo robocze | `FuzzCanonicalize`, 90 s lokalnie, `-parallel 2` | 9 007 083 wykonań, bez znalezisk; sprawdzenie krótkie, nie liczy się do K5 |
+
+Pierwszy wiersz o zapisie liczb nie jest pomiarem K2: kandydatem nie jest jeszcze pakiet `jcs`. Pokazuje, że narzędzie
 działa od końca do końca i że wyrocznia pośrednia zgadza się z odniesieniem na całym wsadzie K2.

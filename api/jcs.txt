@@ -1,0 +1,89 @@
+package github.com/polestorm/gosigngo/jcs
+
+const (
+	CodeSyntax Code = "syntax"
+
+	CodeUnexpectedEnd Code = "unexpected-end"
+
+	CodeTrailingData Code = "trailing-data"
+
+	CodeByteOrderMark Code = "byte-order-mark"
+
+	CodeInvalidUTF8 Code = "invalid-utf8"
+
+	CodeControlCharacter Code = "control-character"
+
+	CodeInvalidEscape Code = "invalid-escape"
+
+	CodeLoneSurrogate Code = "lone-surrogate"
+
+	CodeNoncharacter Code = "noncharacter"
+
+	CodeDuplicateName Code = "duplicate-name"
+
+	CodeNumberRange Code = "number-range"
+
+	CodeNumberInexact Code = "number-inexact"
+
+	CodeLimitSize Code = "limit-size"
+
+	CodeLimitDepth Code = "limit-depth"
+
+	CodeUnknownAlgorithm Code = "unknown-algorithm"
+)
+
+const (
+	DefaultMaxSize = 16 << 20
+
+	DefaultMaxDepth = 128
+
+	HardMaxDepth = 10000
+)
+
+const (
+	SHA256 Algorithm = "sha-256"
+	SHA384 Algorithm = "sha-384"
+	SHA512 Algorithm = "sha-512"
+)
+
+type Algorithm string
+
+type Code string
+
+type Digest struct {
+	Algorithm Algorithm
+
+	Sum []byte
+}
+
+type Error struct {
+	Code Code
+
+	Offset int
+
+	Message string
+}
+
+type Options struct {
+	AllowInexactNumbers bool
+
+	MaxSize int
+
+	MaxDepth int
+}
+
+func AppendNumber(dst []byte, f float64) ([]byte, error)
+
+func Canonicalize(src []byte) ([]byte, error)
+
+func Sum(algorithm Algorithm, data []byte) (Digest, error)
+
+func (d Digest) Equal(other Digest) bool
+
+func (d Digest) String() string
+
+func (e *Error) Error() string
+
+func (o Options) Canonicalize(src []byte) ([]byte, error)
+
+func (o Options) Digest(algorithm Algorithm, src []byte) (Digest, error)

@@ -82,11 +82,12 @@ func TestInputDeterministic(t *testing.T) {
 
 // Krótki przebieg z prawdziwym odniesieniem: pełna zgodność, a kandydat z błędem jest wykrywany. Bez Node.js
 // test jest pomijany (pełny pomiar to uruchomienie narzędzia, nie test).
+// REQ: JCS-008
 func TestCompareAgainstNode(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("node not found")
 	}
-	rep, err := compare("node", defaultSeed, 20000, formatECMAScript)
+	rep, err := compare("node", defaultSeed, 20000, candidate)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,6 +121,19 @@ func TestCompareAgainstNode(t *testing.T) {
 	writeRaw(&out, rep, "ref", "cand", "none")
 	if !strings.Contains(out.String(), "edge\t444b1ae4d6e2ef50\t1e+21\t1000000000000000000000\n") {
 		t.Errorf("raw result does not list the mismatch:\n%s", out.String())
+	}
+}
+
+// Kandydat (pakiet jcs) i wyrocznia pośrednia dają ten sam zapis na całym wsadzie krótkiego przebiegu.
+// REQ: JCS-008
+func TestCandidateMatchesOracle(t *testing.T) {
+	for _, c := range classes(defaultSeed, 200000) {
+		for i := 0; i < c.count; i++ {
+			f := c.next()
+			if got, want := candidate(f), formatECMAScript(f); got != want {
+				t.Fatalf("%s %016x: jcs %s, oracle %s", c.name, math.Float64bits(f), got, want)
+			}
+		}
 	}
 }
 

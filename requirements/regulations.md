@@ -21,7 +21,7 @@ z nich.
 | REG-004 | Part 11 §11.10(k)(2) | kontrola zmian dokumentacji systemu ze ścieżką audytu jej powstawania i zmian w czasie | SIG-002, CR-003 |
 | REG-005 | Part 11 §11.50(a) | podpisany zapis zawiera: (1) imię i nazwisko podpisującego, (2) datę i czas podpisu, (3) znaczenie podpisu | SIG-004, SIG-005, SIG-006, MAN-001 |
 | REG-006 | Part 11 §11.50(b) | te trzy składniki podlegają tym samym kontrolom co zapis i są częścią każdej postaci czytelnej (ekran, wydruk) | SIG-003, MAN-002, MAN-003, CR-017 |
-| REG-007 | Part 11 §11.70 | podpis powiązany z zapisem tak, że nie da się go wyciąć, skopiować ani przenieść zwykłymi środkami | SIG-003, SIG-007, SIG-008, VER-002, VER-003, VER-004, CR-017, CR-018 |
+| REG-007 | Part 11 §11.70 | podpis powiązany z zapisem tak, że nie da się go wyciąć, skopiować ani przenieść zwykłymi środkami | SIG-003, SIG-007, SIG-008, JCS-013, VER-002, VER-003, VER-004, CR-017, CR-018, CR-020 |
 | REG-008 | Part 11 §11.100(a) | podpis jest przypisany jednej osobie; nie jest używany ponownie ani przydzielany komuś innemu | SIG-004, CR-004 |
 | REG-009 | Part 11 §11.100(b) | weryfikacja tożsamości osoby przed nadaniem jej podpisu albo jego składnika | CR-005 |
 | REG-010 | Part 11 §11.100(c) | oświadczenie wobec FDA, że podpisy elektroniczne są prawnie wiążącym odpowiednikiem odręcznych | CR-006 |

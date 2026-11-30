@@ -8,8 +8,8 @@ zmiana w bazie jest wykrywalna, i daje się sprawdzić bez aplikacji, po latach.
 Reguły wspólne rodziny go*go są w `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go” i następne) i nie są tu
 powtarzane. Ten plik podaje to, co własne dla projektu.
 
-**Stan 2026-11-30: etap 0 zrobiony (infrastruktura, bez kodu biblioteki).** ADR 0001 jest nadal
-propozycją do potwierdzenia przez właściciela; tryb ścisły liczb w `jcs` jest przyjęty (ADR 0003). Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
+**Stan 2026-11-30: etapy 0 i 1 zrobione (infrastruktura i pakiet `jcs`).** ADR 0001 jest przyjęty
+(2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. Co powstało i co dalej: `docs/roadmap.md`. Zacznij od
 `README.md`, potem `docs/adr/0001-scope-and-acceptance.md`, `docs/design.md`, `docs/roadmap.md`,
 `docs/provenance.md` i `docs/adr/open-questions.md`.
 
@@ -48,10 +48,13 @@ propozycją do potwierdzenia przez właściciela; tryb ścisły liczb w `jcs` je
 
 ## Jak pracujemy
 
-- etapy z `docs/roadmap.md`; **następny krok: etap 1 (`jcs`)** po potwierdzeniu ADR 0001; pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
+- etapy z `docs/roadmap.md`; **następny krok: etap 2 (`seal` i `signature`)**, zaczyna się od ADR o formacie danych; pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
 - teksty przepisów (21 CFR Part 11, Aneks 11, wytyczne FDA i PIC/S) są publiczne i wolno je czytać; **norm płatnych
   (ISO 13485, GAMP 5) nie wczytujemy do kontekstu ani do repozytorium** — punkty norm podajemy tylko numerem;
 - najpierw test (wektor RFC, scenariusz ingerencji, punkt przepisu), potem kod;
+- **sekwencji `\uXXXX` nie wpisuj wprost w poleceniach powłoki ani w treści plików tworzonych poleceniem**: narzędzie
+  zamienia je na dosłowne znaki, zanim trafią do pliku (zdarzyło się w etapie 1, testy przestały sprawdzać ucieczki).
+  Buduj je w skrypcie (`chr(92) + 'u'`) albo pisz plik narzędziem do edycji i sprawdź wynik `grep`-em;
 - przed commitem: `gofmt -l .`, `go vet ./...`, `go test ./...` oraz to samo w każdym module `tools/*`
   (`go -C tools/<narzędzie> vet ./... && go -C tools/<narzędzie> test ./...`); dane testowe pobiera
   `go -C tools/fetch run . -root ../..`;

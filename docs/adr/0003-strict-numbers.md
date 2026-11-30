@@ -18,7 +18,7 @@ zapisu to luka: zmiana takiej liczby w treści nie unieważniłaby podpisu (Part
 2. Jawna opcja wyłącza tryb ścisły i daje zachowanie samego RFC 8785, dla odbiorców, którzy kanonikalizują cudzy
    JSON (np. `gobackupgo`). Skrót treści zapisu w `signature` zawsze liczy się w trybie ścisłym.
 3. Wywołujący, który potrzebuje długich identyfikatorów albo kwot o wielu cyfrach, zapisuje je w treści jako napisy;
-   mówi o tym dokumentacja pakietu i `docs/caller-responsibilities.md` (do dopisania w etapie 1).
+   mówi o tym dokumentacja pakietu i `docs/caller-responsibilities.md` (CR-020).
 
 ## Konsekwencje
 

@@ -5,13 +5,34 @@ a meaning and the exact content of one version of a record, is sealed so that an
 be verified offline, years later, without the application. Written from 21 CFR Part 11, EU GMP Annex 11 and
 RFC 8785 (JSON canonicalization). No cgo, no dependencies outside the Go standard library.
 
-**Status: planning (2026-11-30). There is no library code yet and no measurement**, only the test and tool
-scaffolding the library will be written against. No number about `gosigngo` appears in this file until a tool in
-this repository has produced it from public input.
+**Status (2026-11-30): the first of six packages exists.** `jcs` (RFC 8785 canonical form and digest) is written
+and tested; sealing, signatures, the signing ceremony, verification and the printable manifestation are planned
+([roadmap](docs/roadmap.md)). There is no release and no comparison with other libraries yet; no number about
+`gosigngo` appears in this file until a tool in this repository has produced it from public input.
+
+## Usage
+
+```go
+import "github.com/polestorm/gosigngo/jcs"
+
+canonical, err := jcs.Canonicalize([]byte(`{ "title": "SOP-12", "version": 3.0, "approved": true }`))
+// {"approved":true,"title":"SOP-12","version":3}
+
+digest, err := jcs.Options{}.Digest(jcs.SHA256, content) // "sha-256:…", the same for every spelling of the same content
+```
+
+Where `jcs` is stricter than RFC 8785: a number that an IEEE 754 double cannot hold without losing digits (for
+example `12345678901234567890`) is rejected by default, because two different contents would otherwise have the same
+canonical form and the same digest. Write such values as strings, or set `Options.AllowInexactNumbers` for the plain
+RFC behaviour. Unicode noncharacters in strings are rejected as I-JSON (RFC 7493) requires.
+
+## Documentation
 
 - what we build and how we will know it is done: [docs/adr/0001-scope-and-acceptance.md](docs/adr/0001-scope-and-acceptance.md)
 - the stages: [docs/roadmap.md](docs/roadmap.md)
 - how it is put together: [docs/design.md](docs/design.md)
+- error codes: [docs/errors.md](docs/errors.md)
+- how the measurements are made and how to repeat them: [docs/methodology.md](docs/methodology.md), results in [docs/testing.md](docs/testing.md)
 - what the library leaves to the calling application: [docs/caller-responsibilities.md](docs/caller-responsibilities.md)
 - what we may read and what we may not: [docs/provenance.md](docs/provenance.md)
 - decisions still open: [docs/adr/open-questions.md](docs/adr/open-questions.md)

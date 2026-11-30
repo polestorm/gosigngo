@@ -6,8 +6,8 @@
 // SHA-256 całego wyjścia odniesienia, czyli dwa przebiegi z tym samym ziarnem i tą samą liczbą wartości dają ten
 // sam skrót, jeśli odniesienia są zgodne.
 //
-// Kandydat: w etapie 0 wyrocznia pośrednia formatECMAScript (strconv + układ z ECMA-262), która sprawdza samo
-// narzędzie; od etapu 1 pakiet jcs (wtedy moduł narzędzia dostaje zależność od modułu głównego).
+// Kandydat to jcs.AppendNumber. Wyrocznia pośrednia formatECMAScript (numbers.go) została w testach narzędzia:
+// sprawdza samo narzędzie niezależnie od biblioteki.
 //
 // Użycie (z katalogu głównego repozytorium):
 //
@@ -35,6 +35,8 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"github.com/polestorm/gosigngo/jcs"
 )
 
 //go:embed reference.js
@@ -96,13 +98,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "compare:", err)
 		return 1
 	}
-	rep, err := compare(*node, *seed, *n, formatECMAScript)
+	rep, err := compare(*node, *seed, *n, candidate)
 	if err != nil {
 		fmt.Fprintln(stderr, "compare:", err)
 		return 1
 	}
 	var out bytes.Buffer
-	writeRaw(&out, rep, version, "strconv-oracle (tools/compare/numbers.go: formatECMAScript)", gitCommit(*root))
+	writeRaw(&out, rep, version, "gosigngo jcs.AppendNumber", gitCommit(*root))
 	if *raw != "" {
 		if err := os.MkdirAll(filepath.Dir(*raw), 0o755); err != nil {
 			fmt.Fprintln(stderr, "compare:", err)
@@ -118,6 +120,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// candidate zapisuje liczbę pakietem jcs; wsad zawiera tylko liczby skończone, więc błąd jest różnicą.
+func candidate(f float64) string {
+	b, err := jcs.AppendNumber(nil, f)
+	if err != nil {
+		return "error: " + err.Error()
+	}
+	return string(b)
 }
 
 // compare podaje odniesieniu wszystkie klasy wsadu jednym strumieniem i porównuje wiersz po wierszu z kandydatem.
