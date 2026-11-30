@@ -24,5 +24,7 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
   `api/verify.txt`. Przyjęte wymagania: VER-001–007, SAFE-006.
 - 2026-11-30, zachowanie: etap 5, pakiet `manifest` (manifestacja podpisu §11.50). Nowe publiczne API:
   `api/manifest.txt`. Przyjęte wymagania: MAN-001–005.
+- 2026-11-30, zachowanie: `jcs` nie budował się na platformach 32-bitowych (stała 10^15 w `int`); wykryte
+  kompilacją skrośną, poprawione, CI uruchamia testy z `GOARCH=386`.
 - 2026-11-30, dokumentacja: z etapu 6: `tools/bench` (K7), `tools/evidence` (K9), tabela przepisów przyjęta (K1).
   Przyjęte wymagania: DET-001–003, EVD-001–002; wszystkie 75 wymagań jest przyjętych i ma testy.

@@ -114,8 +114,8 @@ func exactLiteral(lit []byte, f float64) bool {
 		}
 		fracEnd = i
 	}
-	exp, expHuge := 0, false
-	if i < len(lit) { // e albo E
+	exp, expHuge := int64(0), false // int64: na platformach 32-bitowych int nie mieści granicy 10^15
+	if i < len(lit) {               // e albo E
 		i++
 		neg := false
 		if lit[i] == '+' || lit[i] == '-' {
@@ -127,7 +127,7 @@ func exactLiteral(lit []byte, f float64) bool {
 				expHuge = true // taki wykładnik daje zero albo nieskończoność, chyba że mantysa jest zerem
 				continue
 			}
-			exp = exp*10 + int(lit[i]-'0')
+			exp = exp*10 + int64(lit[i]-'0')
 		}
 		if neg {
 			exp = -exp
@@ -143,7 +143,7 @@ func exactLiteral(lit []byte, f float64) bool {
 	total := intEnd - start
 	if fracStart >= 0 {
 		total += fracEnd - fracStart
-		exp -= fracEnd - fracStart
+		exp -= int64(fracEnd - fracStart)
 	}
 	first, last := 0, total // [first, last): cyfry bez zer wiodących i końcowych
 	for first < last && digitAt(first) == '0' {
@@ -164,7 +164,7 @@ func exactLiteral(lit []byte, f float64) bool {
 	}
 	var buf [32]byte
 	digits, n := shortestDigits(strconv.AppendFloat(buf[:0], f, 'e', -1, 64))
-	if len(digits) != last-first || n-len(digits) != exp {
+	if len(digits) != last-first || int64(n-len(digits)) != exp {
 		return false
 	}
 	for j := range digits {

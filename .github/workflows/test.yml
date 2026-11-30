@@ -48,6 +48,9 @@ jobs:
       - name: number serialization against Node.js (short run; the published run is in docs/results)
         if: matrix.os == 'ubuntu-latest'
         run: go -C tools/compare run . -n 1000000
+      - name: 32-bit build and tests (the result must not depend on the size of int)
+        if: matrix.os == 'ubuntu-latest'
+        run: GOARCH=386 go test ./...
       - name: race detector
         if: matrix.os == 'ubuntu-latest'
         run: go test -race -short ./...
