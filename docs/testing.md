@@ -25,6 +25,13 @@ Jak powtórzyć każdy pomiar: `docs/methodology.md`.
 |---|---|---|---|---|---|
 | 2026-11-30 | `a066241` | — | zapis liczb: 12 028 136 wartości (28 136 brzegowych, 10⁷ losowych wzorców bitowych, 10⁶ ułamków dziesiętnych, 10⁶ całkowitych), 0 różnic z Node.js v26.11.1 (V8 14.6.202.34); wektory RFC 8785 zgodne (`TestJCSVectors`) | — | K2 spełnione w zakresie `jcs`; surowy wynik: `docs/results/numbers-2026-11-30.tsv`, metoda: `docs/methodology.md`; darwin/arm64, Go 1.26.6 |
 
+### Wydajność (K7) i ingerencje (K3)
+
+| Data | Commit | Wynik | Warunki |
+|---|---|---|---|
+| 2026-11-30 | `fc8a2d3` | K7: podpis z pieczęcią 0,061 ms (próg 1 ms); weryfikacja 10 000 podpisów 385,213 ms (próg 1000 ms); kanonikalizacja 1 MiB JSON 5,253 ms (próg 20 ms); mediany z 15 przebiegów | Apple M4, 10 rdzeni, macOS 27, zasilanie sieciowe, Go 1.26.6; surowy wynik: `docs/results/bench-2026-11-30.tsv`; metoda: `docs/methodology.md` |
+| 2026-11-30 | `3f22d4d` | K3: `TestTamperCatalog` 31 scenariuszy, wszystkie wykryte z oczekiwanym werdyktem; `TestEveryByteOfTheExport` 12 315 zmian pojedynczego bitu eksportu wzorcowego (4105 bajtów), wszystkie wykryte poza 47 zmianami w datach ważności wpisu klucza korzenia (zakres nieobjęty pieczęcią, ADR 0004) | `go test ./verify -v` |
+
 ## Sprawdzenie narzędzi (to nie są pomiary kryteriów)
 
 | Data | Commit | Co | Wynik |

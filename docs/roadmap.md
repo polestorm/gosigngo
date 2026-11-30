@@ -93,7 +93,6 @@ Przyjęte wymagania MAN-001–005.
 
 ## Następny krok: etap 6 (odbiór)
 
-Etap 6: `tools/bench`
-(K7), `tools/evidence` (K9), kampania fuzzingu 24 h na Synology na kandydacie do wydania (K5), przyjęcie pliku
+Zrobione z etapu 6: `tools/bench` i pomiar K7 (`docs/results/bench-2026-11-30.tsv`). Zostaje: `tools/evidence` (K9), kampania fuzzingu 24 h na Synology na kandydacie do wydania (K5), przyjęcie pliku
 przepisów (K1), próba u odbiorcy (K8). Przed etapem 6 właściciel potwierdza ADR 0004–0007: po pierwszym tagu
 formaty są zamrożone.

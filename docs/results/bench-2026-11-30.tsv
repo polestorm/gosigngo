@@ -1,0 +1,9 @@
+# performance (K7): median of 15 runs against the threshold
+# date	2026-11-30
+# commit	fc8a2d3
+# go	go1.26.6 darwin/arm64, 10 logical CPUs
+# host	Apple M4, 10 cores, macOS 27, mains power
+measurement	median_us	min_us	max_us	threshold_us	result	what
+sign	61	60	63	1000	ok	one signature with seal (ceremony.Sign, content 2 KiB; mean of 200)
+verify	385213	384453	386714	1000000	ok	10000 signatures (2500 record versions, 4 chained signatures each, content 2 KiB)
+canonicalize	5253	5215	5574	20000	ok	one JSON document of 1048817 bytes (jcs.Canonicalize)
