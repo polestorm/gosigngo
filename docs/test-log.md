@@ -1,0 +1,29 @@
+# Test log
+
+Fuzzing campaigns and corpus runs for each version, oldest first. Entries are appended, not corrected. Fuzzing time
+is counted in core-hours per fuzzer (processes × wall-clock time, each process on a core of its own); runs for the
+full wall-clock time are marked as such. How campaigns are run: [fuzzing.md](fuzzing.md); how the other numbers are
+measured: [methodology.md](methodology.md).
+
+## Unreleased
+
+No version is tagged yet. The entries below are for the commits named in them.
+
+### Fuzzing
+
+| Fuzzer | Commit | Station | From – to (local time) | Wall clock | Processes | Core-hours | Executions | New inputs | Failures |
+|---|---|---|---|---|---|---|---|---|---|
+| `FuzzCanonicalize` (`jcs`) | `66d3b24` | M6 (Mac mini, Apple M6, darwin/arm64, Go 1.26.6) | 2026-12-03 05:11 – 13:11 | 8 h | 3 | 24 | 4 148 985 692 | 875 | 0 |
+| `FuzzVerify` (`verify`) | `66d3b24` | M6 (Mac mini, Apple M6, darwin/arm64, Go 1.26.6) | 2026-12-03 05:11 – 13:11 | 8 h | 3 | 24 | 5 015 726 256 | 632 | 0 |
+
+Both fuzzers ran at the same time, with coverage instrumentation (the logs start with "gathering baseline
+coverage"). Earlier short local runs (50 minutes in total, on older commits) are in [fuzzing.md](fuzzing.md) and are
+not counted here. No run for the full 24 hours of wall-clock time has been made yet.
+
+### Corpus runs
+
+| Date | Commit | Run | Result | Raw result |
+|---|---|---|---|---|
+| 2026-11-30 | `a066241` | number serialization against Node.js v26.11.1 (`tools/compare`) | 12 028 136 values, 0 differences | [numbers-2026-11-30.tsv](results/numbers-2026-11-30.tsv) |
+| 2026-11-30 | `a117de9` | tamper catalogue and single-bit changes of the golden export (`TestTamperCatalog`, `TestEveryByteOfTheExport`) | 32 of 32 scenarios detected; 12 839 of 12 867 single-bit changes detected, the other 28 in the unsealed end of validity of the root key | [testing.md](testing.md) |
+| 2026-11-30 | `a117de9` | requirements and regulation points to tests (`tools/evidence`) | 27 points, 76 requirements, 87 tests passed, 0 failed | [evidence-2026-11-30.md](results/evidence-2026-11-30.md) |

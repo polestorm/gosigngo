@@ -2,19 +2,39 @@
 
 Kryterium K5 (ADR 0001): fuzzery bez paniki i bez naruszenia niezmienników przez co najmniej 24 h łącznie na
 kandydacie do wydania. Kampanię prowadzi `tools/fuzz` (przeniesione z `gozipgo` w etapie 0); każdy przebieg dopisuje
-tu jeden wiersz. Stan z 2026-11-30: dwa fuzzery (`FuzzCanonicalize`, `FuzzVerify`), kampanii na serwerze jeszcze nie było; przebiegi lokalne z 2026-11-30 za zgodą właściciela.
+tu jeden wiersz. Stan z 2026-11-30: dwa fuzzery (`FuzzCanonicalize`, `FuzzVerify`), pierwsza kampania zlecona 2026-12-02 na stacji M6; przebiegi lokalne z 2026-11-30 za zgodą właściciela.
 
 ## Gdzie wolno uruchamiać
 
-1. **Synology „StormSyn”** (DS224+, x86_64, 4 rdzenie Celeron J4125): wybór domyślny. Na serwerze nie ma Go:
-   binarki testów buduje się na Macu (`GOOS=linux GOARCH=amd64 go test -c`), kopiuje z `testdata/fuzz` i danymi
-   startowymi do `~/fuzz/gosigngo/<commit>/` i zleca przez wspólną kolejkę `~/fuzz/queue.sh` (jedna kampania naraz
-   dla wszystkich projektów, `-test.parallel` najwyżej 4).
-2. **Mac tylko w nocy (00:00–07:00) i na zasilaniu sieciowym**, z `-fuzztime` dobranym tak, żeby skończyć przed 07:00.
-3. W pozostałych przypadkach kampania czeka w kolejce.
+Kolejność maszyn, kolejki i sposób liczenia czasu podaje reguła wspólna rodziny (`~/.claude/CLAUDE.md`, sekcja
+„Fuzzing i inne długie obciążenia procesora”); tu jej nie powtarzamy. W skrócie, stan z 2026-12-02:
+
+1. **Stacje Mac mini „M5 Pro” i „M6”** (darwin/arm64, Go na miejscu): wybór domyślny, ta, na której kampania
+   skończy się wcześniej (`fuzzboard`). Źródła trafiają przez `git archive <commit>` razem z `testdata/fetched`
+   (dane pobrane nie są w repozytorium), binarki buduje na miejscu `tools/fuzz/station-run.sh` (z `-fuzz`, czyli
+   z instrumentacją pokrycia), zlecenie idzie przez `~/fuzz/queue.sh`. Czas liczymy w godzinach rdzenia na fuzzer.
+2. **Synology „StormSyn”** (linux/amd64): gdy stacje są niedostępne albo gdy przebieg ma biec na linux/amd64;
+   paczkę buduje `tools/fuzz -pack`. Czas liczymy zegarowo.
+3. **Mac właściciela** tylko w nocy (00:00–07:00) na zasilaniu sieciowym.
 
 Lokalnie zawsze wolno: `go test` z wejściami regresji (bez `-fuzz`) oraz krótki przebieg sprawdzający poprawkę
 (≤ 2 min, `-parallel 2`, `-fuzzminimizetime 1s`).
+
+Zlecenie na stacji (z katalogu głównego repozytorium, czyste drzewo):
+
+```sh
+J='~/fuzz/gosigngo/<commit>'
+git archive <commit> | ssh m6 "mkdir -p $J/src && tar xf - -C $J/src"
+tar cf - testdata/fetched | ssh m6 "tar xf - -C $J/src"
+ssh m6 "cat > $J/run.sh" < tools/fuzz/station-run.sh      # COMMIT w skrypcie musi wskazywać ten sam commit
+ssh m6 "nohup ~/fuzz/queue.sh $J >/dev/null 2>&1 &"
+```
+
+## Kampanie zlecone
+
+| Zlecono | Commit | Stacja | Plan | Stan |
+|---|---|---|---|---|
+| 2026-12-02 08:22 | `66d3b24` | M6 (Apple M6, 12 rdzeni) | `FuzzCanonicalize` i `FuzzVerify` jednocześnie, każdy 3 procesy × 8 h = 24 h rdzenia | zakończona 2026-12-03 13:11, oba fuzzery „ok”; wiersze w tabeli „Przebiegi”, podsumowanie w `docs/test-log.md` |
 
 ## Narzędzie
 
@@ -54,3 +74,5 @@ Ta tabela musi być ostatnia w pliku: `tools/fuzz` dopisuje wiersze na jego koń
 | 2026-11-30 13:47 | `42b3b0e` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzCanonicalize` (./jcs) | 20m1s | 181610276 | ok |
 | 2026-11-30 14:09 | `935291e` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzCanonicalize` (./jcs) | 10m1s | 85070722 | ok |
 | 2026-11-30 14:19 | `935291e` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzVerify` (./verify) | 10m2s | 30305788 | ok |
+| 2026-12-03 05:11 | `66d3b24` | Mac mini M6 (Apple M6, darwin/arm64), 3 procesy, 24 h rdzenia | `FuzzCanonicalize` (./jcs) | 8h0m1s | 4148985692 | ok |
+| 2026-12-03 05:11 | `66d3b24` | Mac mini M6 (Apple M6, darwin/arm64), 3 procesy, 24 h rdzenia | `FuzzVerify` (./verify) | 8h0m2s | 5015726256 | ok |

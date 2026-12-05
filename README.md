@@ -115,14 +115,17 @@ steps are in [docs/formats.md](docs/formats.md#checking-a-signature-by-hand).
   other RFC 8785 tools accept may therefore be refused; `Options.AllowInexactNumbers` restores the plain RFC
   behaviour for numbers.
 - **Only Ed25519 and SHA-2.** No algorithm agility beyond SHA-256, SHA-384 and SHA-512 for the content digest.
-- **Young.** Written in 2026, not yet used in production, fuzzed for minutes so far and not for the 24 hours its own
+- **Young.** Written in 2026, not yet used in production; fuzzed for 24 core-hours per fuzzer, never yet for a full
+  day of wall-clock time.
   criteria ask for.
 
 ## Status
 
 2026-11-30: all six packages and the verifier exist and pass their tests; nothing is released. The data formats
 (seal, key registry, signature, export, report) are described in [docs/formats.md](docs/formats.md) and are not
-frozen until the first tagged version. Still to come before a release: the 24-hour fuzzing campaign, the trial at the first user, the comparison
+frozen until the first tagged version. Fuzzing of the current code (commit
+`66d3b24`): 24 core-hours for each of the two fuzzers, the longest run 8 hours of wall-clock time, no failures
+([docs/test-log.md](docs/test-log.md)). Still to come before a release: the trial at the first user and the comparison
 with other RFC 8785 implementations. The stages are in [docs/roadmap.md](docs/roadmap.md), the changes in
 [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
@@ -158,7 +161,7 @@ date, commit and raw output: [docs/methodology.md](docs/methodology.md) says how
 - what the library leaves to the calling application: [docs/caller-responsibilities.md](docs/caller-responsibilities.md)
 - requirements and their tests: [requirements](requirements), evidence report in [docs/results](docs/results)
 - what we may read and what we may not: [docs/provenance.md](docs/provenance.md)
-- fuzzing journal: [docs/fuzzing.md](docs/fuzzing.md)
+- test log of fuzzing campaigns and corpus runs: [docs/test-log.md](docs/test-log.md); fuzzing journal: [docs/fuzzing.md](docs/fuzzing.md)
 
 Not in scope: storing signatures (the application keeps them in its own tables), deciding who may sign what
 (permissions), workflows, PKI signatures on files (see `gopadesgo` for PDF and `goxadesgo` for XML).
