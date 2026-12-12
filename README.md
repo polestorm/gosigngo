@@ -114,6 +114,8 @@ steps are in [docs/formats.md](docs/formats.md#checking-a-signature-by-hand).
   such values go into strings. It also rejects Unicode noncharacters, as I-JSON (RFC 7493) requires. Content that
   other RFC 8785 tools accept may therefore be refused; `Options.AllowInexactNumbers` restores the plain RFC
   behaviour for numbers.
+- **An export is one document in memory.** Verifying it takes about 17 times its size in memory; sets beyond tens of
+  thousands of record versions have to be split into several exports. Content above 16 MiB cannot be signed.
 - **Only Ed25519 and SHA-2.** No algorithm agility beyond SHA-256, SHA-384 and SHA-512 for the content digest.
 - **Young.** Written in 2026, not yet used in production; fuzzed for 24 core-hours per fuzzer, never yet for a full
   day of wall-clock time.
@@ -122,8 +124,9 @@ steps are in [docs/formats.md](docs/formats.md#checking-a-signature-by-hand).
 ## Status
 
 2026-12-12: all six packages and the verifier exist and pass their tests; nothing is released. The data formats
-(seal, key registry, signature, export, report) are described in [docs/formats.md](docs/formats.md) and are not
-frozen until the first tagged version. Fuzzing of the current code (commit
+are described in [docs/formats.md](docs/formats.md): from v0.1.0 the canonical form and the seal are fixed, while the
+key registry, the signature, the export and the report stay provisional until v1.0.0 — do not keep production
+signatures yet. Fuzzing of the current code (commit
 `66d3b24`): 24 core-hours for each of the two fuzzers, the longest run 8 hours of wall-clock time, no failures
 ([docs/test-log.md](docs/test-log.md)). Still to come: the trial at the first user, a quality management system that does not exist yet. The stages are in [docs/roadmap.md](docs/roadmap.md), the changes in
 [docs/CHANGELOG.md](docs/CHANGELOG.md).

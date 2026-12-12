@@ -68,12 +68,28 @@ func run(args []string, stdout, stderr io.Writer) int {
 	raw := flags.String("raw", "", "write the raw result (TSV) to this file")
 	root := flags.String("root", "../..", "repository root (for the commit in the raw result)")
 	host := flags.String("host", "", "description of the hardware for the raw result")
+	export := flags.String("export", "", "instead of the K7 measurements: size and time of exports with this many record versions (comma-separated), 4 signatures each")
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
 	if *runs < 1 || flags.NArg() > 0 {
 		fmt.Fprintln(stderr, "bench: bad arguments")
 		return 2
+	}
+	if *export != "" {
+		var out bytes.Buffer
+		if err := measureExports(&out, *export, gitCommit(*root), *host); err != nil {
+			fmt.Fprintln(stderr, "bench:", err)
+			return 1
+		}
+		if *raw != "" {
+			if err := os.WriteFile(*raw, out.Bytes(), 0o644); err != nil {
+				fmt.Fprintln(stderr, "bench:", err)
+				return 1
+			}
+		}
+		stdout.Write(out.Bytes())
+		return 0
 	}
 	ms, err := measure(*runs)
 	if err != nil {
@@ -126,21 +142,23 @@ func (accept) Reauthenticate(_ context.Context, s ceremony.Session, _ ceremony.C
 func (accept) MaySign(context.Context, ceremony.Attempt) error        { return nil }
 func (accept) SignatureAttempt(context.Context, ceremony.Event) error { return nil }
 
-func measure(runs int) ([]*measurement, error) {
+// fixture buduje wspólny wsad pomiarów: klucz instalacji z ustalonego ziarna, rejestr z kluczem korzenia,
+// podpisującego z uwierzytelnieniem i polityką, które zawsze się zgadzają, treść zapisu ok. 2 KiB i żądanie
+// podpisu zapisu o numerze i.
+func fixture() (seal.Keys, *ceremony.Signer, []byte, func(i int, previous string) ceremony.Request, error) {
 	seed := sha256.Sum256([]byte("gosigngo bench key"))
 	key := ed25519.NewKeyFromSeed(seed[:])
 	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	first, err := seal.Introduce(key, seal.NewKey(key.Public().(ed25519.PublicKey), at.AddDate(0, -1, 0)))
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, nil, err
 	}
-	registry := seal.Keys{first}
 	signer := &ceremony.Signer{
 		Key: key, Reauthenticator: accept{}, Policy: accept{}, Events: accept{},
 		Clock: func() time.Time { return at }, TimeSource: "bench",
 		Meanings: []signature.Meaning{{Code: "approval", Text: "I approve this document"}},
 	}
-	content := document(2 << 10) // treść zapisu ok. 2 KiB
+	content := document(2 << 10)
 	request := func(i int, previous string) ceremony.Request {
 		return ceremony.Request{
 			Session: ceremony.Session{ID: "sess", AccountID: "acc-1"}, AccountID: "acc-1",
@@ -148,23 +166,44 @@ func measure(runs int) ([]*measurement, error) {
 			Record: signature.Record{Type: "document", ID: "DOC-" + strconv.Itoa(i), Version: "1"},
 		}
 	}
+	return seal.Keys{first}, signer, content, request, nil
+}
 
-	// 1. podpis z pieczęcią: cała ceremonia (skrót treści 2 KiB, struktura, pieczęć Ed25519, zdarzenie), bez
-	// kosztu uwierzytelnienia, które należy do wywołującego; czas jednego podpisu to średnia z 200
-	sign := &measurement{name: "sign", what: "one signature with seal (ceremony.Sign, content 2 KiB; mean of 200)", threshold: time.Millisecond}
-	// 2. weryfikacja 10 000 podpisów: 2500 wersji zapisów po 4 podpisy w łańcuchu, treść 2 KiB każda
+// records buduje n wersji zapisów po 4 podpisy w łańcuchu, treść 2 KiB każda.
+func records(n int) (seal.Keys, []verify.Input, error) {
+	registry, signer, content, request, err := fixture()
+	if err != nil {
+		return nil, nil, err
+	}
 	var inputs []verify.Input
-	for i := 0; i < 2500; i++ {
+	for i := 0; i < n; i++ {
 		in := verify.Input{Record: request(i, "").Record, Content: content}
 		for j := 0; j < 4; j++ {
 			s, err := signer.Sign(context.Background(), request(i, in.Head))
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			in.Signatures, in.Head = append(in.Signatures, s), s.ID
 		}
 		inputs = append(inputs, in)
 	}
+	return registry, inputs, nil
+}
+
+func measure(runs int) ([]*measurement, error) {
+	registry, signer, _, request, err := fixture()
+	if err != nil {
+		return nil, err
+	}
+	_, inputs, err := records(2500)
+	if err != nil {
+		return nil, err
+	}
+
+	// 1. podpis z pieczęcią: cała ceremonia (skrót treści 2 KiB, struktura, pieczęć Ed25519, zdarzenie), bez
+	// kosztu uwierzytelnienia, które należy do wywołującego; czas jednego podpisu to średnia z 200
+	sign := &measurement{name: "sign", what: "one signature with seal (ceremony.Sign, content 2 KiB; mean of 200)", threshold: time.Millisecond}
+	// 2. weryfikacja 10 000 podpisów: 2500 wersji zapisów po 4 podpisy w łańcuchu, treść 2 KiB każda
 	check := &measurement{name: "verify", what: "10000 signatures (2500 record versions, 4 chained signatures each, content 2 KiB)", threshold: time.Second}
 	// 3. kanonikalizacja 1 MiB JSON
 	big := document(1 << 20)

@@ -5,8 +5,11 @@ formats so that a signature can be checked years later with nothing but this pag
 SHA-256 and Ed25519. The decisions behind the formats are in the ADRs 0004, 0005 and 0007; byte-exact samples are in
 [testdata/golden](../testdata/golden).
 
-**The formats are not frozen until the first tagged release.** After that, a change means a new version name and
-the library keeps reading the old ones.
+**Stability.** From v0.1.0 two layers are fixed: the canonical form with its digest, and the seal (message, key
+identifier, stored form). A change to them means a new version name, and the library keeps reading the old one.
+The key registry, the signature, the export and the report are **provisional until v1.0.0**: in v0 releases they
+may still change without a new version name, so do not keep production signatures yet. What v1.0.0 waits for is in
+[ADR 0013](adr/0013-format-stability-by-layer.md).
 
 Common rules: times are RFC 3339 in UTC with exactly three fractional digits (`2026-02-03T09:15:30.250Z`); binary
 values are base64 with padding, digests and identifiers lowercase hexadecimal; an unknown or missing member is an
@@ -148,3 +151,11 @@ The building blocks are standards; the envelope around them is this project's ow
 | Key registry and chain of keys | own | the counterpart is X.509 certificates with revocation lists |
 | Signature fields, chain of signatures, export, report, verdicts | own | no standard known to us covers them |
 | External timestamp | none yet | RFC 3161, planned as an option the application turns on |
+
+## Size of an export
+
+An export is one JSON document and is read into memory as a whole: reading and verifying takes about 17 times the
+size of the file in memory, and time grows linearly (measured: 25 000 record versions of 2 KiB with 100 000
+signatures are 128 MB and verify in 4 s with 2.3 GiB; raw result in
+[results/export-2026-12-12.tsv](results/export-2026-12-12.tsv)). Split larger sets into several exports; each
+carries the key registry and verifies on its own.

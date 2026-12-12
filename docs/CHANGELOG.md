@@ -39,3 +39,7 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
 - 2026-12-05, dokumentacja: kampania fuzzingu na stacji M6, 24 h rdzenia na fuzzer, bez znalezisk; `docs/test-log.md`.
 - 2026-12-12, dokumentacja: ADR 0012: bez tabeli porównania z konkurencją, próba u odbiorcy odłożona, repozytorium
   publiczne. CI: Go 1.26 i stable, macOS z powrotem w macierzy. Zadania fuzzingu składa `fuzzboard/mkjob.sh`.
+- 2026-12-12, zachowanie: eksport większy niż 16 MiB daje się zapisać (`verify.MarshalExport` kończył się błędem
+  `limit-size`; znalezione pomiarem `tools/bench -export`). Nowe wymaganie VER-008 (razem 77). Niezależny
+  weryfikator `tools/compare/verify.js` przechodzi łańcuch kluczy do korzenia. ADR 0013: stabilność formatów
+  warstwami, pierwsze wydanie v0.1.0.

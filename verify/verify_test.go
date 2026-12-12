@@ -37,7 +37,7 @@ var (
 
 func sign(t testing.TB, key ed25519.PrivateKey, rec signature.Record, body []byte, account, meaning, previous string, at time.Time) signature.Signature {
 	t.Helper()
-	content, err := jcs.Options{}.Digest(jcs.SHA256, body)
+	content, err := jcs.Options{MaxSize: -1}.Digest(jcs.SHA256, body)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -524,5 +524,34 @@ func TestParseExportStrict(t *testing.T) {
 		if _, err := MarshalExport(bad); err == nil {
 			t.Errorf("MarshalExport accepts a bad %s", name)
 		}
+	}
+}
+
+// Eksport większy niż domyślny limit kanonikalizatora (16 MiB) daje się zapisać, odczytać i zweryfikować:
+// limit rozmiaru chroni przed cudzym wejściem, a nie ogranicza tego, co biblioteka sama składa. Znalezione
+// 2026-12-12 pomiarem dużych eksportów (tools/bench -export): zapis kończył się błędem limit-size.
+// REQ: VER-008
+func TestLargeExport(t *testing.T) {
+	body := []byte(`{"blob":"` + strings.Repeat("a", 17<<20) + `"}`)
+	k := testKey(1)
+	first, err := seal.Introduce(k, seal.NewKey(pub(k), day(1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := sign(t, k, sop, body, "acc-1", "author", "", day(5))
+	e := Export{Keys: seal.Keys{first}, Records: []Input{{Record: sop, Content: body, Signatures: []signature.Signature{s}, Head: s.ID}}}
+	data, err := MarshalExport(e)
+	if err != nil {
+		t.Fatalf("MarshalExport: %v", err)
+	}
+	if len(data) <= jcs.DefaultMaxSize {
+		t.Fatalf("the export has %d bytes, not more than the default limit", len(data))
+	}
+	parsed, err := ParseExport(data)
+	if err != nil {
+		t.Fatalf("ParseExport: %v", err)
+	}
+	if rep := VerifyExport(parsed, first.ID); !rep.Valid || rep.Keys != KeysValid {
+		t.Errorf("%+v", rep)
 	}
 }

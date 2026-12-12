@@ -42,6 +42,7 @@ if (doc.format !== 'gosigngo-export/v1' || doc.keys.format !== 'gosigngo-keys/v1
 const keys = new Map();
 for (const k of doc.keys.keys) {
   if (sha('sha-256', Buffer.from(k.public_key, 'base64')) !== k.id) fail('key ' + k.id + ' has another public key');
+  if (keys.has(k.id)) fail('key ' + k.id + ' is in the registry twice');
   keys.set(k.id, k);
 }
 const usable = (key, time) =>
@@ -53,6 +54,15 @@ for (const k of keys.values()) {
   const payload = canonical({ id: k.id, not_before: k.not_before, previous: k.previous, public_key: k.public_key });
   if (!prev || !usable(prev, k.not_before) || !ed25519Verify(prev.public_key, sealMessage('gosigngo.key.v1', payload), k.introduction)) {
     fail('key ' + k.id + ' is not introduced by its predecessor');
+  }
+}
+// Every key leads to the root key through its predecessors: a group of keys that introduce one another, apart
+// from the root, is not part of the chain.
+for (const k of keys.values()) {
+  let cur = k;
+  for (let steps = 0; cur.id !== root; steps++) {
+    if (steps > keys.size) fail('key ' + k.id + ' does not lead to the root key');
+    cur = keys.get(cur.previous);
   }
 }
 

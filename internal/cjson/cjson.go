@@ -207,7 +207,9 @@ func (b *Builder) Bytes() ([]byte, error) {
 	if len(b.buf) == 0 {
 		return []byte("{}"), nil
 	}
-	return jcs.Canonicalize(append(b.buf[:len(b.buf):len(b.buf)], '}'))
+	// Bez limitu rozmiaru: limit chroni przed cudzym wejściem, a tu wejściem jest to, co biblioteka sama złożyła
+	// (eksport z wieloma zapisami przekracza domyślne 16 MiB).
+	return jcs.Options{MaxSize: -1}.Canonicalize(append(b.buf[:len(b.buf):len(b.buf)], '}'))
 }
 
 const hexDigits = "0123456789abcdef"

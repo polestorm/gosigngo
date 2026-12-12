@@ -2,12 +2,18 @@ package main
 
 import (
 	"bytes"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/polestorm/gosigngo/seal"
 )
 
 // Wzorzec eksportu z repozytorium przechodzi weryfikację niezależną: skrypt verify.js w Node.js wykonuje kroki
@@ -63,5 +69,49 @@ func TestIndependentVerification(t *testing.T) {
 	}
 	if out, err := node(golden, strings.Repeat("0", 64)); err == nil || !strings.Contains(out, "root key missing") {
 		t.Errorf("wrong root: %q, %v", out, err)
+	}
+
+	// Rejestr z dopisanymi kluczami: dwa klucze, które wprowadzają się nawzajem i nie prowadzą do korzenia, oraz
+	// wpis korzenia powtórzony. Oba przypadki weryfikator Go odrzuca (seal.Keys.VerifyChain); skrypt też musi.
+	var export map[string]any
+	if err := json.Unmarshal(data, &export); err != nil {
+		t.Fatal(err)
+	}
+	registry := export["keys"].(map[string]any)
+	original := registry["keys"].([]any)
+	entry := func(k seal.Key) map[string]any {
+		return map[string]any{
+			"id": string(k.ID), "public_key": base64.StdEncoding.EncodeToString(k.PublicKey),
+			"not_before": k.NotBefore.UTC().Format("2006-01-02T15:04:05.000Z"),
+			"previous":   string(k.Previous), "introduction": base64.StdEncoding.EncodeToString(k.Introduction),
+		}
+	}
+	seedA, seedB := sha256.Sum256([]byte("cycle a")), sha256.Sum256([]byte("cycle b"))
+	keyA, keyB := ed25519.NewKeyFromSeed(seedA[:]), ed25519.NewKeyFromSeed(seedB[:])
+	at := time.Date(2026, 1, 20, 12, 0, 0, 0, time.UTC)
+	a, errA := seal.Introduce(keyB, seal.NewKey(keyA.Public().(ed25519.PublicKey), at))
+	b, errB := seal.Introduce(keyA, seal.NewKey(keyB.Public().(ed25519.PublicKey), at))
+	if errA != nil || errB != nil {
+		t.Fatal(errA, errB)
+	}
+	for name, c := range map[string]struct {
+		keys []any
+		want string
+	}{
+		"cycle of keys": {append(append([]any{}, original...), entry(a), entry(b)), "does not lead to the root key"},
+		"key twice":     {append(append([]any{}, original...), original[0]), "is in the registry twice"},
+	} {
+		registry["keys"] = c.keys
+		changed, err := json.Marshal(export)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file := filepath.Join(dir, name+".json")
+		if err := os.WriteFile(file, changed, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if out, err := node(file, root); err == nil || !strings.Contains(out, c.want) {
+			t.Errorf("%s: %q, %v; want %q", name, out, err, c.want)
+		}
 	}
 }

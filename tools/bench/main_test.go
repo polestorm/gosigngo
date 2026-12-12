@@ -40,4 +40,10 @@ func TestBench(t *testing.T) {
 	if code := run([]string{"-runs", "0"}, &out, &errOut); code != 2 {
 		t.Errorf("exit %d", code)
 	}
+	if out.Reset(); measureExports(&out, "2,3", "c", "h") != nil || !strings.Contains(out.String(), "\n3\t12\t") || strings.Count(out.String(), "\tvalid\n") != 2 {
+		t.Errorf("export measurement:\n%s", out.String())
+	}
+	if measureExports(&out, "0", "c", "h") == nil {
+		t.Error("-export 0 is accepted")
+	}
 }

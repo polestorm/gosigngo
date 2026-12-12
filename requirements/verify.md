@@ -13,3 +13,4 @@ Przyjęte w etapie 4 (2026-11-30); format eksportu, werdykty i raport: ADR 0007 
 | VER-005 | Raport dla audytora to JSON w postaci kanonicznej: te same dane wejściowe dają te same bajty raportu. |
 | VER-006 | `cmd/gosign-verify` sprawdza eksport (podpisy, treści, rejestr kluczy) bez aplikacji i bez sieci; kod wyjścia 0 tylko wtedy, gdy wszystkie podpisy i łańcuchy są ważne. |
 | VER-007 | Format eksportu jest opisany, ma wersję i wzorzec bajtów; weryfikator czyta wszystkie wcześniejsze wersje. |
+| VER-008 | Zapis, odczyt i weryfikacja eksportu nie mają limitu rozmiaru: eksport większy niż domyślny limit kanonikalizatora (16 MiB) daje się zapisać, odczytać i zweryfikować. |

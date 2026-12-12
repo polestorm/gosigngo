@@ -88,6 +88,17 @@ go -C tools/bench run . -host "<machine>" -raw ../../docs/results/bench.tsv
 
 There is no comparison with other libraries here: these are thresholds of this project, not a ranking.
 
+### Size of an export
+
+`tools/bench -export` answers how far one export document reaches. For each number of record versions it builds
+an export (4 chained signatures per version, content of 2 KiB, keys from a fixed seed), writes it, reads it back and
+verifies it with the root key. It reports the size in bytes, the time of each step for one run and the largest
+heap in use seen after the steps. There is no threshold.
+
+```sh
+go -C tools/bench run . -export 2500,25000,100000 -host "<machine>" -raw ../../docs/results/export.tsv
+```
+
 ## Evidence package (criterion K9)
 
 `tools/evidence` reads the requirements (`requirements/*.md`), the regulation table
