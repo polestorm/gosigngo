@@ -1,0 +1,9 @@
+# export of n record versions, 4 chained signatures each, content 2 KiB: one run
+# date	2026-12-12
+# commit	9010fd9
+# go	go1.26.6 darwin/arm64, 10 logical CPUs
+# host	Apple M4, 10 cores, 32 GB, macOS 27, mains power
+record_versions	signatures	bytes	marshal_ms	parse_ms	verify_ms	peak_heap_mib	result
+2500	10000	12777397	235	229	379	232	valid
+25000	100000	127894897	2375	2321	3798	2263	valid
+100000	400000	511744897	9648	9811	15477	8749	valid
