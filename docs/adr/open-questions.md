@@ -43,7 +43,7 @@ Nowe pytania:
    Korzeń wprowadza sam siebie tą samą pieczęcią co następne klucze (ADR 0004 pkt 5, SEAL-010), więc początek
    jego ważności jest chroniony przed każdym, kto nie ma klucza prywatnego. Koniec ważności i wycofanie pozostają
    niechronione z natury (zmieniają się po wprowadzeniu klucza); chroni je kopia rejestru poza bazą (CR-018).
-10. **Porównanie z innymi implementacjami RFC 8785.** README nie ma tabeli porównania z konkurencją. Kandydaci
+10. ~~**Porównanie z innymi implementacjami RFC 8785.**~~ Rozstrzygnięte 2026-12-12: ADR 0012 (bez porównania). README nie ma tabeli porównania z konkurencją. Kandydaci
     (czarna skrzynka, bez czytania kodu): implementacje wymienione w dodatku G RFC 8785 i pakiety Go. Co mierzyć:
     zgodność na wektorach RFC i na wsadzie liczbowym, odrzucanie wejść spoza I-JSON, szybkość. Do decyzji, czy
     i kiedy; wymaga zgody na instalację cudzych pakietów jako narzędzi porównania.

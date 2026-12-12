@@ -10,9 +10,9 @@ Kolejność maszyn, kolejki i sposób liczenia czasu podaje reguła wspólna rod
 „Fuzzing i inne długie obciążenia procesora”); tu jej nie powtarzamy. W skrócie, stan z 2026-12-02:
 
 1. **Stacje Mac mini „M5 Pro” i „M6”** (darwin/arm64, Go na miejscu): wybór domyślny, ta, na której kampania
-   skończy się wcześniej (`fuzzboard`). Źródła trafiają przez `git archive <commit>` razem z `testdata/fetched`
-   (dane pobrane nie są w repozytorium), binarki buduje na miejscu `tools/fuzz/station-run.sh` (z `-fuzz`, czyli
-   z instrumentacją pokrycia), zlecenie idzie przez `~/fuzz/queue.sh`. Czas liczymy w godzinach rdzenia na fuzzer.
+   skończy się wcześniej (`fuzzboard`). Zadanie składa `fuzzboard/mkjob.sh` (źródła przez `git archive`, binarki
+   budowane na stacji z `-fuzz`, czyli z instrumentacją pokrycia; po pauzie dokańcza tylko brakujący czas),
+   zlecenie idzie przez `~/fuzz/queue.sh`. Czas liczymy w godzinach rdzenia na fuzzer.
 2. **Synology „StormSyn”** (linux/amd64): gdy stacje są niedostępne albo gdy przebieg ma biec na linux/amd64;
    paczkę buduje `tools/fuzz -pack`. Czas liczymy zegarowo.
 3. **Mac właściciela** tylko w nocy (00:00–07:00) na zasilaniu sieciowym.
@@ -20,15 +20,16 @@ Kolejność maszyn, kolejki i sposób liczenia czasu podaje reguła wspólna rod
 Lokalnie zawsze wolno: `go test` z wejściami regresji (bez `-fuzz`) oraz krótki przebieg sprawdzający poprawkę
 (≤ 2 min, `-parallel 2`, `-fuzzminimizetime 1s`).
 
-Zlecenie na stacji (z katalogu głównego repozytorium, czyste drzewo):
+Zlecenie na stacji (czyste drzewo; `testdata/fetched` nie jest w repozytorium, więc dokładamy je do katalogu
+zadania przed wysyłką):
 
 ```sh
-J='~/fuzz/gosigngo/<commit>'
-git archive <commit> | ssh m6 "mkdir -p $J/src && tar xf - -C $J/src"
-tar cf - testdata/fetched | ssh m6 "tar xf - -C $J/src"
-ssh m6 "cat > $J/run.sh" < tools/fuzz/station-run.sh      # COMMIT w skrypcie musi wskazywać ten sam commit
-ssh m6 "nohup ~/fuzz/queue.sh $J >/dev/null 2>&1 &"
+sh ~/Documents/Projects/fuzzboard/mkjob.sh <katalog> m6 gosigngo 3 480 jcs:FuzzCanonicalize verify:FuzzVerify
+cp -R testdata/fetched <katalog>/gosigngo-<commit>/src/testdata/
+# wysyłka katalogu na stację i ~/fuzz/queue.sh: według reguły wspólnej
 ```
+
+Kampania z 2026-12-03 biegła jeszcze z własnym skryptem `run.sh` (usuniętym 2026-12-12), sprzed `mkjob.sh`.
 
 ## Kampanie zlecone
 

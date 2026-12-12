@@ -36,3 +36,6 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
   (razem 76). Katalog ingerencji: 32 scenariusze.
 - 2026-11-30, dokumentacja: ADR 0008–0011 rozstrzygają pytania 2–5 (źródło czasu ze znacznikiem RFC 3161 jako
   opcją, sposoby uwierzytelnienia, bez podpisów grupowych w v1, wycofanie podpisu zwykłym podpisem). Bez zmian w kodzie.
+- 2026-12-05, dokumentacja: kampania fuzzingu na stacji M6, 24 h rdzenia na fuzzer, bez znalezisk; `docs/test-log.md`.
+- 2026-12-12, dokumentacja: ADR 0012: bez tabeli porównania z konkurencją, próba u odbiorcy odłożona, repozytorium
+  publiczne. CI: Go 1.26 i stable, macOS z powrotem w macierzy. Zadania fuzzingu składa `fuzzboard/mkjob.sh`.

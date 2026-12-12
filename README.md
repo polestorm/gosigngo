@@ -7,10 +7,10 @@ be verified offline, years later, without the application. Written from 21 CFR P
 
 ## Comparison
 
-There is no comparison with other libraries yet, and therefore no table here. The parts that have counterparts
-(RFC 8785 canonicalizers) will be compared as black boxes on public input, with the tool and the raw results in this
-repository, before the first release. What exists today are measurements of `gosigngo` against its own acceptance
-criteria:
+There is no table of competitors here: no other library known to us does the same thing (a signature of a record
+according to Part 11 and Annex 11 with a seal, a chain and verification without the application), and RFC 8785
+canonicalizers are the counterpart of one package out of six. What is measured instead is `gosigngo` against its own
+acceptance criteria; these are thresholds of this project, not a ranking:
 
 | Criterion | Result on 2026-11-30 | Raw result |
 |---|---|---|
@@ -121,12 +121,11 @@ steps are in [docs/formats.md](docs/formats.md#checking-a-signature-by-hand).
 
 ## Status
 
-2026-11-30: all six packages and the verifier exist and pass their tests; nothing is released. The data formats
+2026-12-12: all six packages and the verifier exist and pass their tests; nothing is released. The data formats
 (seal, key registry, signature, export, report) are described in [docs/formats.md](docs/formats.md) and are not
 frozen until the first tagged version. Fuzzing of the current code (commit
 `66d3b24`): 24 core-hours for each of the two fuzzers, the longest run 8 hours of wall-clock time, no failures
-([docs/test-log.md](docs/test-log.md)). Still to come before a release: the trial at the first user and the comparison
-with other RFC 8785 implementations. The stages are in [docs/roadmap.md](docs/roadmap.md), the changes in
+([docs/test-log.md](docs/test-log.md)). Still to come: the trial at the first user, a quality management system that does not exist yet. The stages are in [docs/roadmap.md](docs/roadmap.md), the changes in
 [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## The test corpus

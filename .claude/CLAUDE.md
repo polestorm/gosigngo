@@ -8,7 +8,7 @@ zmiana w bazie jest wykrywalna, i daje się sprawdzić bez aplikacji, po latach.
 Reguły wspólne rodziny go*go są w `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go” i następne) i nie są tu
 powtarzane. Ten plik podaje to, co własne dla projektu.
 
-**Stan 2026-11-30: etapy 0–5 zrobione (infrastruktura, `jcs`, `seal`, `signature`, `ceremony`, `verify`,
+**Stan 2026-12-12: repozytorium publiczne (ADR 0012); etapy 0–5 zrobione (infrastruktura, `jcs`, `seal`, `signature`, `ceremony`, `verify`,
 `cmd/gosign-verify`, `manifest`).** ADR 0001 jest przyjęty
 (2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. **ADR 0004–0007 (formaty pieczęci, rejestru kluczy, podpisu
 i eksportu, ceremonia, werdykty) są przyjęte (decyzja właściciela 2026-11-30); formaty zamrażamy pierwszym tagiem.** Pytanie 9
@@ -51,7 +51,9 @@ rozstrzygnięte (2026-11-30): wpis klucza korzenia jest opieczętowany nim samym
 
 ## Jak pracujemy
 
-- etapy z `docs/roadmap.md`; **następny krok: etap 6 (odbiór: `tools/bench`, `tools/evidence`, fuzzing 24 h, próba u odbiorcy)**; pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
+- etapy z `docs/roadmap.md`; etap 6 zrobiony poza próbą u odbiorcy, **odłożoną, aż QMS zacznie powstawać** (ADR 0012); pytania 2–5 rozstrzygają ADR 0008–0011;
+- **bez tabeli porównania z konkurencją** (ADR 0012; reguła rodziny dla projektów bez konkurentów): nie instalujemy cudzych implementacji RFC 8785 jako narzędzi porównania;
+- pytanie 1 rozstrzygnięte (ADR 0002: `jcs` i `seal` to publiczne pakiety dla rodziny — ich API stabilizujemy najwcześniej);
 - teksty przepisów (21 CFR Part 11, Aneks 11, wytyczne FDA i PIC/S) są publiczne i wolno je czytać; **norm płatnych
   (ISO 13485, GAMP 5) nie wczytujemy do kontekstu ani do repozytorium** — punkty norm podajemy tylko numerem;
 - najpierw test (wektor RFC, scenariusz ingerencji, punkt przepisu), potem kod;
@@ -61,7 +63,7 @@ rozstrzygnięte (2026-11-30): wpis klucza korzenia jest opieczętowany nim samym
 - przed commitem: `gofmt -l .`, `go vet ./...`, `go test ./...` oraz to samo w każdym module `tools/*`
   (`go -C tools/<narzędzie> vet ./... && go -C tools/<narzędzie> test ./...`; narzędzia: `fetch`, `fuzz`, `compare`, `bench`, `evidence`); dane testowe pobiera
   `go -C tools/fetch run . -root ../..`;
-- repozytorium `github.com/polestorm/gosigngo` do założenia na prośbę właściciela; commit i push tylko na prośbę.
+- repozytorium `github.com/polestorm/gosigngo` jest publiczne od 2026-12-12; commit i push tylko na prośbę.
 
 Zasady własne projektu:
 - **czysty rodowód** (`docs/provenance.md`): nie czytaj, nie kopiuj i nie przenoś kodu implementacji RFC 8785
