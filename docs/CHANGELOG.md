@@ -4,6 +4,15 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
 
 ## Niewydane
 
+Nic.
+
+## v0.1.0 (2026-12-13)
+
+Pierwsze wydanie. Klasa wpływu: format danych. Od tej wersji ustalone są postać kanoniczna ze skrótem (`jcs`)
+i koperta pieczęci `gosigngo-seal-v1`; rejestr kluczy, podpis, eksport i raport są tymczasowe do v1.0.0 (ADR 0013).
+**Tagi wydań są podpisane od tej wersji.** Testy wydania: `docs/test-log.md`. Wpisy poniżej to historia powstawania.
+
+
 - 2026-11-30: plan projektu, bez kodu; ADR 0001 przyjęty tego samego dnia.
 - 2026-11-30, dokumentacja: etap 0, infrastruktura bez kodu biblioteki: `tools/fetch`, `tools/compare`, `tools/fuzz`,
   testy projektu (`internal/project`), szkice wymagań, tabela przepisów i obowiązki wywołującego. Przyjęte wymagania:
@@ -43,3 +52,5 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
   `limit-size`; znalezione pomiarem `tools/bench -export`). Nowe wymaganie VER-008 (razem 77). Niezależny
   weryfikator `tools/compare/verify.js` przechodzi łańcuch kluczy do korzenia. ADR 0013: stabilność formatów
   warstwami, pierwsze wydanie v0.1.0.
+- 2026-12-13, dokumentacja: kampania fuzzingu kodu wydania (commit `1bc34e8`) na stacji M6, 24 h rdzenia na fuzzer,
+  bez znalezisk; sekcja v0.1.0 w `docs/test-log.md`.

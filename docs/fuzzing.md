@@ -36,6 +36,7 @@ Kampania z 2026-12-03 biegła jeszcze z własnym skryptem `run.sh` (usuniętym 2
 | Zlecono | Commit | Stacja | Plan | Stan |
 |---|---|---|---|---|
 | 2026-12-02 08:22 | `66d3b24` | M6 (Apple M6, 12 rdzeni) | `FuzzCanonicalize` i `FuzzVerify` jednocześnie, każdy 3 procesy × 8 h = 24 h rdzenia | zakończona 2026-12-03 13:11, oba fuzzery „ok”; wiersze w tabeli „Przebiegi”, podsumowanie w `docs/test-log.md` |
+| 2026-12-12 11:46 | `1bc34e8` | M6 (Apple M6, 12 rdzeni) | po poprawce `internal/cjson` (zapis eksportu powyżej 16 MiB): `FuzzCanonicalize` i `FuzzVerify` jednocześnie, każdy 3 procesy × 8 h = 24 h rdzenia; zadanie z `fuzzboard/mkjob.sh` | 2026-12-12 14:19 – 22:19, oba fuzzery „ok”; wiersze w tabeli „Przebiegi”, podsumowanie w `docs/test-log.md` (v0.1.0) |
 
 ## Narzędzie
 
@@ -77,3 +78,5 @@ Ta tabela musi być ostatnia w pliku: `tools/fuzz` dopisuje wiersze na jego koń
 | 2026-11-30 14:19 | `935291e` | lokalnie (darwin/arm64, 10 rdzeni) | `FuzzVerify` (./verify) | 10m2s | 30305788 | ok |
 | 2026-12-03 05:11 | `66d3b24` | Mac mini M6 (Apple M6, darwin/arm64), 3 procesy, 24 h rdzenia | `FuzzCanonicalize` (./jcs) | 8h0m1s | 4148985692 | ok |
 | 2026-12-03 05:11 | `66d3b24` | Mac mini M6 (Apple M6, darwin/arm64), 3 procesy, 24 h rdzenia | `FuzzVerify` (./verify) | 8h0m2s | 5015726256 | ok |
+| 2026-12-12 14:19 | `1bc34e8` | Mac mini M6 (Apple M6, darwin/arm64), 3 procesy, 24 h rdzenia | `FuzzCanonicalize` (./jcs) | 8h0m1s | 4090157888 | ok |
+| 2026-12-12 14:19 | `1bc34e8` | Mac mini M6 (Apple M6, darwin/arm64), 3 procesy, 24 h rdzenia | `FuzzVerify` (./verify) | 8h0m1s | 4993304573 | ok |

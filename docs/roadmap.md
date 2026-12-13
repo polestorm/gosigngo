@@ -99,5 +99,5 @@ i pakiet dowodów (K9, `docs/results/evidence-2026-11-30.md`), przyjęcie pliku 
 wskazane wymagania mają testy). Kampania fuzzingu (K5): 24 h rdzenia na fuzzer na stacji M6, 2026-12-03 (`docs/test-log.md`). ADR 0012
 (2026-12-12): bez tabeli porównania z konkurencją, repozytorium publiczne, próba u odbiorcy (część K8) odłożona,
 aż QMS zacznie powstawać. ADR 0013 (2026-12-12): pierwsze wydanie to v0.1.0 z postacią kanoniczną i pieczęcią ustalonymi, a rejestrem
-kluczy, podpisem, eksportem i raportem tymczasowymi do v1.0.0. Zostaje: ta próba i warunki v1.0.0 z ADR 0013. Przed etapem 6 właściciel potwierdza ADR 0004–0007: po pierwszym tagu
+kluczy, podpisem, eksportem i raportem tymczasowymi do v1.0.0. Wydanie v0.1.0: 2026-12-13, po kampanii fuzzingu kodu wydania (24 h rdzenia na fuzzer, `1bc34e8`). Zostaje: ta próba i warunki v1.0.0 z ADR 0013. Przed etapem 6 właściciel potwierdza ADR 0004–0007: po pierwszym tagu
 formaty są zamrożone.

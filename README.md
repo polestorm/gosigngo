@@ -119,15 +119,14 @@ steps are in [docs/formats.md](docs/formats.md#checking-a-signature-by-hand).
 - **Only Ed25519 and SHA-2.** No algorithm agility beyond SHA-256, SHA-384 and SHA-512 for the content digest.
 - **Young.** Written in 2026, not yet used in production; fuzzed for 24 core-hours per fuzzer, never yet for a full
   day of wall-clock time.
-  criteria ask for.
 
 ## Status
 
-2026-12-12: all six packages and the verifier exist and pass their tests; nothing is released. The data formats
+2026-12-13: version v0.1.0, the first release; all six packages and the verifier exist and pass their tests. The data formats
 are described in [docs/formats.md](docs/formats.md): from v0.1.0 the canonical form and the seal are fixed, while the
 key registry, the signature, the export and the report stay provisional until v1.0.0 — do not keep production
-signatures yet. Fuzzing of the current code (commit
-`66d3b24`): 24 core-hours for each of the two fuzzers, the longest run 8 hours of wall-clock time, no failures
+signatures yet. Fuzzing of this version (commit
+`1bc34e8`): 24 core-hours for each of the two fuzzers, the longest run 8 hours of wall-clock time, no failures
 ([docs/test-log.md](docs/test-log.md)). Still to come: the trial at the first user, a quality management system that does not exist yet. The stages are in [docs/roadmap.md](docs/roadmap.md), the changes in
 [docs/CHANGELOG.md](docs/CHANGELOG.md).
 

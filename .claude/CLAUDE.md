@@ -8,7 +8,7 @@ zmiana w bazie jest wykrywalna, i daje się sprawdzić bez aplikacji, po latach.
 Reguły wspólne rodziny go*go są w `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go” i następne) i nie są tu
 powtarzane. Ten plik podaje to, co własne dla projektu.
 
-**Stan 2026-12-12: repozytorium publiczne (ADR 0012); etapy 0–5 zrobione (infrastruktura, `jcs`, `seal`, `signature`, `ceremony`, `verify`,
+**Stan 2026-12-13: wydanie v0.1.0 (tag podpisany); repozytorium publiczne (ADR 0012); etapy 0–5 zrobione (infrastruktura, `jcs`, `seal`, `signature`, `ceremony`, `verify`,
 `cmd/gosign-verify`, `manifest`).** ADR 0001 jest przyjęty
 (2026-11-30); tryb ścisły liczb w `jcs`: ADR 0003. **ADR 0004–0007 (formaty pieczęci, rejestru kluczy, podpisu
 i eksportu, ceremonia, werdykty) są przyjęte (decyzja właściciela 2026-11-30); stabilność formatów warstwami: ADR 0013 (od v0.1.0 ustalone `jcs` i koperta pieczęci; rejestr kluczy, podpis, eksport i raport tymczasowe do v1.0.0).** Pytanie 9
