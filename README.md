@@ -130,6 +130,10 @@ signatures yet. Fuzzing of this version (commit
 ([docs/test-log.md](docs/test-log.md)). Still to come: the trial at the first user, a quality management system that does not exist yet. The stages are in [docs/roadmap.md](docs/roadmap.md), the changes in
 [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
+Please report a vulnerability privately, not in a public issue:
+[Report a vulnerability](https://github.com/polestorm/gosigngo/security/advisories/new) on the Security tab of the
+repository.
+
 ## The test corpus
 
 - **Specification texts with test vectors** (RFC 8785, RFC 8032, RFC 7493, RFC 8259) are fetched by

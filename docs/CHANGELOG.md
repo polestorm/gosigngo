@@ -4,7 +4,7 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
 
 ## Niewydane
 
-Nic.
+- 2026-12-13, dokumentacja: prywatne zgłaszanie podatności włączone na GitHubie; README podaje, jak zgłosić.
 
 ## v0.1.0 (2026-12-13)
 
