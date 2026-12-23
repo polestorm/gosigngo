@@ -150,7 +150,7 @@ go -C tools/fetch run . -root ../..   # fetch and check the RFC texts
 go test ./...
 ```
 
-## How it was measured
+## How the comparison was measured
 
 Every number above comes from a tool in this repository run on public or generated input, and is stored with its
 date, commit and raw output: [docs/methodology.md](docs/methodology.md) says how to repeat each one,
