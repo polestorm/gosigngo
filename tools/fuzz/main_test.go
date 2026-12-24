@@ -144,3 +144,26 @@ func TestCopyTree(t *testing.T) {
 		}
 	}
 }
+
+// Paczka powstaje tylko wewnątrz <root>/out, a odmowa niczego nie kasuje (pack zaczyna od usunięcia katalogu).
+func TestPackDir(t *testing.T) {
+	root := t.TempDir()
+	keep := filepath.Join(root, "keep.txt")
+	writeTestFile(t, keep, "x")
+	writeTestFile(t, filepath.Join(root, "out", "keep.txt"), "x")
+	for _, dir := range []string{"", ".", "..", "out", "out/", "out/..", "out/../verify", "outside", "tools/fuzz"} {
+		if err := pack(root, filepath.Join(root, filepath.FromSlash(dir)), nil, nil, false); err == nil || !strings.Contains(err.Error(), "must be inside") {
+			t.Errorf("-pack %q: %v", dir, err)
+		}
+	}
+	for _, p := range []string{keep, filepath.Join(root, "out", "keep.txt")} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("a refused package deleted a file: %v", err)
+		}
+	}
+	for _, dir := range []string{"out/fuzzpack", "out/a/b"} {
+		if err := checkPackDir(root, filepath.Join(root, filepath.FromSlash(dir))); err != nil {
+			t.Errorf("-pack %q: %v", dir, err)
+		}
+	}
+}

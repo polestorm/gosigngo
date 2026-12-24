@@ -91,6 +91,9 @@ Checking an export of records, signatures and keys without the application:
 go run github.com/polestorm/gosigngo/cmd/gosign-verify -root <id of the first installation key> export.json
 ```
 
+The exit status is 0 only when everything was checked and is valid; 1 means something is not valid, 2 that the export
+cannot be read, and 3 that the check is incomplete: no `-root`, no records, or a record without signatures.
+
 A signature can also be checked without this library, with an RFC 8785 canonicalizer, SHA-256 and Ed25519; the six
 steps are in [docs/formats.md](docs/formats.md#checking-a-signature-by-hand).
 

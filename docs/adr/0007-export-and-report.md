@@ -24,7 +24,7 @@ jest wydany.
    i ten sam klucz korzenia dają te same bajty. Zapis jest ważny, gdy wszystkie jego podpisy są `valid`, a łańcuch
    `chain-valid`; eksport jest ważny, gdy ważne są wszystkie zapisy, a rejestr nie jest `keys-broken`.
 6. **Polecenie** `gosign-verify [-root ID] [-json] plik`: kod wyjścia 0 (ważny), 1 (nieważny), 2 (nie da się
-   odczytać albo złe argumenty). Nie używa sieci.
+   odczytać albo złe argumenty). Nie używa sieci. Od 2026-12-25 także 3 (weryfikacja niepełna): ADR 0014.
 
 ## Co mierzy K3
 

@@ -137,6 +137,9 @@ the export.
 The verdicts are listed in [errors.md](errors.md#package-verify). The report has no date and nothing about the
 machine: the same export and root key give the same bytes.
 
+`"valid":true` means that nothing that was checked is invalid. It is also the result for an export without records
+and for a record without signatures; `gosign-verify` reports these, and a missing root key, with exit status 3.
+
 ## What is standard and what is not
 
 The building blocks are standards; the envelope around them is this project's own.

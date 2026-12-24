@@ -4,6 +4,10 @@ Każdy wpis: wersja, data, klasa wpływu (format danych / zachowanie / dokumenta
 
 ## Niewydane
 
+- 2026-12-25, zachowanie: `gosign-verify` kończy się kodem 3, gdy weryfikacja jest niepełna (bez `-root`, eksport bez
+  zapisów, zapis bez podpisów); wcześniej był to kod 0. Teksty z eksportu są w raporcie tekstowym w cudzysłowie
+  z ucieczkami. Pakiet `verify` i raport JSON bez zmian (ADR 0014). Wymagania: VER-006 (zmienione), VER-009 (nowe).
+- 2026-12-25, narzędzia: `tools/fuzz -pack` przyjmuje tylko katalog wewnątrz `out/`; wcześniej kasował dowolny wskazany.
 - 2026-12-13, dokumentacja: prywatne zgłaszanie podatności włączone na GitHubie; README podaje, jak zgłosić.
 
 ## v0.1.0 (2026-12-13)

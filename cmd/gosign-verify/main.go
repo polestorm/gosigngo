@@ -10,8 +10,14 @@
 // example from the validation documents of the installation; without it a registry replaced as a whole is not
 // detected, and the command says so.
 //
-// Exit status: 0 when every signature and chain is valid, 1 when something is not, 2 when the export cannot be
-// read or the arguments are wrong.
+// Exit status:
+//
+//   - 0: everything was checked and is valid: at least one record version, each with at least one signature, and
+//     the chain of keys from the root key;
+//   - 1: a signature, a chain of signatures or the key registry is not valid;
+//   - 2: the export cannot be read or the arguments are wrong;
+//   - 3: nothing is wrong in what was checked, but the check is incomplete: no root key was given, the export has
+//     no records, or a record version has no signatures. The reasons are written to standard error.
 package main
 
 import (
@@ -19,6 +25,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
+	"strings"
 
 	"github.com/polestorm/gosigngo/seal"
 	"github.com/polestorm/gosigngo/verify"
@@ -51,10 +59,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	export, err := verify.ParseExport(data)
 	if err != nil {
-		fmt.Fprintln(stderr, "gosign-verify:", err)
+		fmt.Fprintln(stderr, "gosign-verify:", printable(err.Error()))
 		return 2
 	}
 	report := verify.VerifyExport(export, seal.KeyID(*root))
+	gaps := unchecked(report)
 	if *asJSON {
 		out, err := report.JSON()
 		if err != nil {
@@ -63,34 +72,70 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		fmt.Fprintf(stdout, "%s\n", out)
 	} else {
-		printReport(stdout, report)
+		printReport(stdout, report, len(gaps) > 0)
 	}
-	if !report.Valid {
+	for _, gap := range gaps {
+		fmt.Fprintln(stderr, "gosign-verify: incomplete:", gap)
+	}
+	switch {
+	case !report.Valid:
 		return 1
+	case len(gaps) > 0:
+		return 3
 	}
 	return 0
 }
 
-func printReport(w io.Writer, report verify.Report) {
+// unchecked podaje, czego weryfikacja nie objęła (ADR 0014). Raport biblioteki mówi tylko, że nic ze sprawdzonych
+// rzeczy nie jest nieważne; pusty eksport i zapis bez podpisów też go spełniają.
+func unchecked(report verify.Report) []string {
+	var gaps []string
+	if report.Keys == verify.KeysNotChecked {
+		gaps = append(gaps, "the key registry was not checked (no -root given)")
+	}
+	if len(report.Records) == 0 {
+		gaps = append(gaps, "the export has no records")
+	}
+	for _, r := range report.Records {
+		if len(r.Signatures) == 0 {
+			gaps = append(gaps, fmt.Sprintf("record %q %q version %q has no signatures", r.Record.Type, r.Record.ID, r.Record.Version))
+		}
+	}
+	return gaps
+}
+
+// printable zwraca komunikat bez zmian, a gdy ma znaki sterujące (mogą pochodzić z eksportu), to w cudzysłowie
+// z ucieczkami, żeby treść eksportu nie dopisała do raportu własnych wierszy.
+func printable(s string) string {
+	if strings.ContainsFunc(s, func(r rune) bool { return !strconv.IsPrint(r) }) {
+		return strconv.Quote(s)
+	}
+	return s
+}
+
+func printReport(w io.Writer, report verify.Report, incomplete bool) {
 	signatures, bad := 0, 0
 	for _, r := range report.Records {
 		state := "VALID"
-		if !r.Valid {
+		switch {
+		case !r.Valid:
 			state = "NOT VALID"
+		case len(r.Signatures) == 0:
+			state = "NO SIGNATURES"
 		}
-		fmt.Fprintf(w, "%s %s version %s: %s\n", r.Record.Type, r.Record.ID, r.Record.Version, state)
+		fmt.Fprintf(w, "%q %q version %q: %s\n", r.Record.Type, r.Record.ID, r.Record.Version, state)
 		for _, s := range r.Signatures {
 			signatures++
 			if s.Verdict != verify.Valid {
 				bad++
 			}
-			fmt.Fprintf(w, "  %-18s %s  %s (%s)  %q\n", s.Verdict, s.Time, s.Signer.Name, s.Signer.AccountID, s.Meaning.Text)
+			fmt.Fprintf(w, "  %-18s %s  %q (%q)  %q\n", s.Verdict, s.Time, s.Signer.Name, s.Signer.AccountID, s.Meaning.Text)
 			if s.Detail != "" {
-				fmt.Fprintf(w, "  %-18s %s\n", "", s.Detail)
+				fmt.Fprintf(w, "  %-18s %s\n", "", printable(s.Detail))
 			}
 		}
 		if r.Chain != verify.ChainValid {
-			fmt.Fprintf(w, "  %-18s %s\n", r.Chain, r.ChainDetail)
+			fmt.Fprintf(w, "  %-18s %s\n", r.Chain, printable(r.ChainDetail))
 		}
 	}
 	switch report.Keys {
@@ -99,11 +144,14 @@ func printReport(w io.Writer, report verify.Report) {
 	case verify.KeysValid:
 		fmt.Fprintln(w, "key registry: valid chain from the root key")
 	default:
-		fmt.Fprintf(w, "key registry: NOT VALID: %s\n", report.KeysDetail)
+		fmt.Fprintf(w, "key registry: NOT VALID: %s\n", printable(report.KeysDetail))
 	}
 	result := "VALID"
-	if !report.Valid {
+	switch {
+	case !report.Valid:
 		result = "NOT VALID"
+	case incomplete:
+		result = "INCOMPLETE"
 	}
 	fmt.Fprintf(w, "%d record version(s), %d signature(s), %d not valid: %s\n", len(report.Records), signatures, bad, result)
 }

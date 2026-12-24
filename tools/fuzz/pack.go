@@ -52,7 +52,29 @@ func binName(pkg string) string {
 // dirtySuffix oznacza w paczce commit, na którym były niezatwierdzone zmiany.
 const dirtySuffix = "-dirty"
 
+// checkPackDir dopuszcza tylko katalog wewnątrz <root>/out: pack kasuje go w całości, więc `-pack ../..` usunęłoby
+// repozytorium.
+func checkPackDir(root, dir string) error {
+	absRoot, err := filepath.Abs(root)
+	if err != nil {
+		return err
+	}
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return err
+	}
+	out := filepath.Join(absRoot, "out")
+	rel, err := filepath.Rel(out, absDir)
+	if err != nil || rel == "." || !filepath.IsLocal(rel) {
+		return fmt.Errorf("-pack %s: the directory is deleted first, so it must be inside %s", dir, out)
+	}
+	return nil
+}
+
 func pack(root, dir string, fuzzers []fuzzer, targets []string, withData bool) error {
+	if err := checkPackDir(root, dir); err != nil {
+		return err
+	}
 	if err := os.RemoveAll(dir); err != nil {
 		return err
 	}
